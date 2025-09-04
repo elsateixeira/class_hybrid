@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ChangeListManager">
+    <list default="true" id="d743ef34-adf0-4bdf-b8b8-4d7cb53744c1" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/../.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/../.gitignore" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../Makefile" beforeDir="false" afterPath="$PROJECT_DIR$/../Makefile" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../README.md" beforeDir="false" afterPath="$PROJECT_DIR$/../README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/Calc2D/CalculationClass.py" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/Calc2D/CalculationClass.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/Calc2D/DataGeneration.py" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/Calc2D/DataGeneration.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/Calc2D/DataPropagation.py" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/Calc2D/DataPropagation.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/Calc2D/Database.py" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/Calc2D/Database.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/Calc2D/TransferFunction.py" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/Calc2D/TransferFunction.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/Calc2D/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/Calc2D/__init__.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/Calc2D/rFourier.py" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/Calc2D/rFourier.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/README" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/README" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/colormap_converter.py" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/colormap_converter.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/config.py" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/config.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/requirements.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/css/custom.css" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/css/custom.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/css/timeline.css" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/css/timeline.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/favicon-16x16.png" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/favicon-16x16.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/favicon-32x32.png" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/favicon-32x32.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/.gitignore" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/FONT-LICENSE" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/FONT-LICENSE" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/ICON-LICENSE" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/ICON-LICENSE" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/bower.json" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/bower.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/css/open-iconic-bootstrap.css" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/css/open-iconic-bootstrap.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/css/open-iconic-bootstrap.less" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/css/open-iconic-bootstrap.less" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/css/open-iconic-bootstrap.min.css" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/css/open-iconic-bootstrap.min.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/css/open-iconic-bootstrap.scss" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/css/open-iconic-bootstrap.scss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/css/open-iconic-bootstrap.styl" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/css/open-iconic-bootstrap.styl" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/css/open-iconic-foundation.css" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/css/open-iconic-foundation.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/css/open-iconic-foundation.less" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/css/open-iconic-foundation.less" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/css/open-iconic-foundation.min.css" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/css/open-iconic-foundation.min.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/css/open-iconic-foundation.scss" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/css/open-iconic-foundation.scss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/css/open-iconic-foundation.styl" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/css/open-iconic-foundation.styl" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/css/open-iconic.css" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/css/open-iconic.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/css/open-iconic.less" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/css/open-iconic.less" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/css/open-iconic.min.css" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/css/open-iconic.min.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/css/open-iconic.scss" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/css/open-iconic.scss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/css/open-iconic.styl" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/css/open-iconic.styl" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/fonts/open-iconic.eot" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/fonts/open-iconic.eot" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/fonts/open-iconic.otf" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/fonts/open-iconic.otf" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/fonts/open-iconic.svg" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/fonts/open-iconic.svg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/fonts/open-iconic.ttf" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/fonts/open-iconic.ttf" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/fonts/open-iconic.woff" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/font/fonts/open-iconic.woff" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/fonts/open-iconic/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/images/cmap.png" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/images/cmap.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/images/colormaps/Default/default.png" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/images/colormaps/Default/default.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/images/colormaps/Diverging/RdYlBu.png" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/images/colormaps/Diverging/RdYlBu.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/images/colormaps/Diverging/Spectral.png" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/images/colormaps/Diverging/Spectral.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/images/colormaps/Diverging/seismic.png" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/images/colormaps/Diverging/seismic.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/images/colormaps/Miscellaneous/jet.png" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/images/colormaps/Miscellaneous/jet.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/images/colormaps/Uniform/inferno.png" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/images/colormaps/Uniform/inferno.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/images/colormaps/Uniform/magma.png" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/images/colormaps/Uniform/magma.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/images/colormaps/Uniform/plasma.png" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/images/colormaps/Uniform/plasma.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/images/colormaps/Uniform/viridis.png" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/images/colormaps/Uniform/viridis.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/js/.Rhistory" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/js/.Rhistory" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/js/RSI.js" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/js/RSI.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/js/gif.js" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/js/gif.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/js/gif.worker.js" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/js/gif.worker.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/js/gridLayout.js" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/js/gridLayout.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/js/jquery.flot.axislabels.js" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/js/jquery.flot.axislabels.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/js/paramGui.js" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/js/paramGui.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/js/parameterConfig.js" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/js/parameterConfig.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/js/playerPanel.js" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/js/playerPanel.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/js/redshiftModal.js" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/js/redshiftModal.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/js/simulation.js" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/js/simulation.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/js/simulationList.js" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/js/simulationList.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/js/sockjs.min.js" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/js/sockjs.min.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/threejs/Detector.js" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/threejs/Detector.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/threejs/controls/OrbitControls.js" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/threejs/controls/OrbitControls.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/static/threejs/libs/stats.min.js" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/static/threejs/libs/stats.min.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/templates/AlreadySimulatedModal.html" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/templates/AlreadySimulatedModal.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/templates/ExceptionModal.html" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/templates/ExceptionModal.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/templates/GifExportModal.html" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/templates/GifExportModal.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/templates/Header.html" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/templates/Header.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/templates/ImageExportModal.html" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/templates/ImageExportModal.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/templates/ProgressModal.html" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/templates/ProgressModal.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/templates/RSI.html" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/templates/RSI.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/templates/RedshiftModal.html" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/templates/RedshiftModal.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/templates/SimulationList.html" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/templates/SimulationList.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/templates/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/templates/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../RealSpaceInterface/tornadoserver.py" beforeDir="false" afterPath="$PROJECT_DIR$/../RealSpaceInterface/tornadoserver.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../bbn/sBBN.dat" beforeDir="false" afterPath="$PROJECT_DIR$/../bbn/sBBN.dat" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../bbn/sBBN_2017.dat" beforeDir="false" afterPath="$PROJECT_DIR$/../bbn/sBBN_2017.dat" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../bbn/sBBN_2017_marcucci.dat" beforeDir="false" afterPath="$PROJECT_DIR$/../bbn/sBBN_2017_marcucci.dat" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../cl_permille.pre" beforeDir="false" afterPath="$PROJECT_DIR$/../cl_permille.pre" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../cl_ref.pre" beforeDir="false" afterPath="$PROJECT_DIR$/../cl_ref.pre" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../cpp/ClassEngine.cc" beforeDir="false" afterPath="$PROJECT_DIR$/../cpp/ClassEngine.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../cpp/ClassEngine.hh" beforeDir="false" afterPath="$PROJECT_DIR$/../cpp/ClassEngine.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../cpp/Engine.cc" beforeDir="false" afterPath="$PROJECT_DIR$/../cpp/Engine.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../cpp/Engine.hh" beforeDir="false" afterPath="$PROJECT_DIR$/../cpp/Engine.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../cpp/Makefile" beforeDir="false" afterPath="$PROJECT_DIR$/../cpp/Makefile" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../cpp/README" beforeDir="false" afterPath="$PROJECT_DIR$/../cpp/README" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../cpp/testKlass.cc" beforeDir="false" afterPath="$PROJECT_DIR$/../cpp/testKlass.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../doc/README" beforeDir="false" afterPath="$PROJECT_DIR$/../doc/README" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../doc/input/chap2.md" beforeDir="false" afterPath="$PROJECT_DIR$/../doc/input/chap2.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../doc/input/chap3.md" beforeDir="false" afterPath="$PROJECT_DIR$/../doc/input/chap3.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../doc/input/doxyconf" beforeDir="false" afterPath="$PROJECT_DIR$/../doc/input/doxyconf" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../doc/input/doxygen.sty" beforeDir="false" afterPath="$PROJECT_DIR$/../doc/input/doxygen.sty" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../doc/input/intro.md" beforeDir="false" afterPath="$PROJECT_DIR$/../doc/input/intro.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../doc/input/latex/class.aux" beforeDir="false" afterPath="$PROJECT_DIR$/../doc/input/latex/class.aux" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../doc/input/latex/class.log" beforeDir="false" afterPath="$PROJECT_DIR$/../doc/input/latex/class.log" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../doc/input/latex/class.pdf" beforeDir="false" afterPath="$PROJECT_DIR$/../doc/input/latex/class.pdf" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../doc/input/latex/class.synctex.gz" beforeDir="false" afterPath="$PROJECT_DIR$/../doc/input/latex/class.synctex.gz" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../doc/input/latex/class.tex" beforeDir="false" afterPath="$PROJECT_DIR$/../doc/input/latex/class.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../doc/input/mod.md" beforeDir="false" afterPath="$PROJECT_DIR$/../doc/input/mod.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../doc/manual/CLASS_MANUAL.pdf" beforeDir="false" afterPath="$PROJECT_DIR$/../doc/manual/CLASS_MANUAL.pdf" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../external_Pk/Pk_example.dat" beforeDir="false" afterPath="$PROJECT_DIR$/../external_Pk/Pk_example.dat" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../external_Pk/Pk_example_w_tensors.dat" beforeDir="false" afterPath="$PROJECT_DIR$/../external_Pk/Pk_example_w_tensors.dat" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../external_Pk/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/../external_Pk/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../hyrec/Alpha_inf.dat" beforeDir="false" afterPath="$PROJECT_DIR$/../hyrec/Alpha_inf.dat" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../hyrec/Makefile" beforeDir="false" afterPath="$PROJECT_DIR$/../hyrec/Makefile" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../hyrec/R_inf.dat" beforeDir="false" afterPath="$PROJECT_DIR$/../hyrec/R_inf.dat" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../hyrec/helium.c" beforeDir="false" afterPath="$PROJECT_DIR$/../hyrec/helium.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../hyrec/helium.h" beforeDir="false" afterPath="$PROJECT_DIR$/../hyrec/helium.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../hyrec/history.c" beforeDir="false" afterPath="$PROJECT_DIR$/../hyrec/history.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../hyrec/history.h" beforeDir="false" afterPath="$PROJECT_DIR$/../hyrec/history.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../hyrec/hydrogen.c" beforeDir="false" afterPath="$PROJECT_DIR$/../hyrec/hydrogen.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../hyrec/hydrogen.h" beforeDir="false" afterPath="$PROJECT_DIR$/../hyrec/hydrogen.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../hyrec/hyrec.c" beforeDir="false" afterPath="$PROJECT_DIR$/../hyrec/hyrec.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../hyrec/hyrec.h" beforeDir="false" afterPath="$PROJECT_DIR$/../hyrec/hyrec.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../hyrec/hyrectools.c" beforeDir="false" afterPath="$PROJECT_DIR$/../hyrec/hyrectools.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../hyrec/hyrectools.h" beforeDir="false" afterPath="$PROJECT_DIR$/../hyrec/hyrectools.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../hyrec/input.dat" beforeDir="false" afterPath="$PROJECT_DIR$/../hyrec/input.dat" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../hyrec/two_photon_tables.dat" beforeDir="false" afterPath="$PROJECT_DIR$/../hyrec/two_photon_tables.dat" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../include/class.h" beforeDir="false" afterPath="$PROJECT_DIR$/../include/class.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../include/common.h" beforeDir="false" afterPath="$PROJECT_DIR$/../include/common.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../include/hermite3_interpolation_csource.h" beforeDir="false" afterPath="$PROJECT_DIR$/../include/hermite3_interpolation_csource.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../include/hermite4_interpolation_csource.h" beforeDir="false" afterPath="$PROJECT_DIR$/../include/hermite4_interpolation_csource.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../include/hermite6_interpolation_csource.h" beforeDir="false" afterPath="$PROJECT_DIR$/../include/hermite6_interpolation_csource.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../include/parser.h" beforeDir="false" afterPath="$PROJECT_DIR$/../include/parser.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../include/perturbations.h" beforeDir="false" afterPath="$PROJECT_DIR$/../include/perturbations.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../include/precision_macros.h" beforeDir="false" afterPath="$PROJECT_DIR$/../include/precision_macros.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../include/precisions.h" beforeDir="false" afterPath="$PROJECT_DIR$/../include/precisions.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../include/quadrature.h" beforeDir="false" afterPath="$PROJECT_DIR$/../include/quadrature.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../include/svnversion.h" beforeDir="false" afterPath="$PROJECT_DIR$/../include/svnversion.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../include/thermodynamics.h" beforeDir="false" afterPath="$PROJECT_DIR$/../include/thermodynamics.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../include/trigonometric_integrals.h" beforeDir="false" afterPath="$PROJECT_DIR$/../include/trigonometric_integrals.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../myevolution.dat" beforeDir="false" afterPath="$PROJECT_DIR$/../myevolution.dat" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../myselection.dat" beforeDir="false" afterPath="$PROJECT_DIR$/../myselection.dat" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.ipynb_checkpoints/Plots-checkpoint.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/.ipynb_checkpoints/Plots-checkpoint.ipynb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.ipynb_checkpoints/Plots_old-checkpoint.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/.ipynb_checkpoints/Plots_old-checkpoint.ipynb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.ipynb_checkpoints/Plots_older-checkpoint.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/.ipynb_checkpoints/Plots_older-checkpoint.ipynb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.ipynb_checkpoints/Untitled-checkpoint.ipynb" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.ipynb_checkpoints/cltt_terms-checkpoint.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/.ipynb_checkpoints/cltt_terms-checkpoint.ipynb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.ipynb_checkpoints/cq_predictions-checkpoint.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/.ipynb_checkpoints/cq_predictions-checkpoint.ipynb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.ipynb_checkpoints/distances-checkpoint.ipynb" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.ipynb_checkpoints/mine-checkpoint.ipynb" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.ipynb_checkpoints/one_k-checkpoint.ipynb" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Growth_with_w.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/Growth_with_w.ipynb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Plots.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/Plots.ipynb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Plots_old.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/Plots_old.ipynb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Plots_older.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/Plots_older.ipynb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Thomas_PPF.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/Thomas_PPF.ipynb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Untitled.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/Untitled.ipynb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cl_ST.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/cl_ST.ipynb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cltt_terms.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/cltt_terms.ipynb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cltt_terms.pdf" beforeDir="false" afterPath="$PROJECT_DIR$/cltt_terms.pdf" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cq_cmb_highl_ee.pdf" beforeDir="false" afterPath="$PROJECT_DIR$/cq_cmb_highl_ee.pdf" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cq_dilution.pdf" beforeDir="false" afterPath="$PROJECT_DIR$/cq_dilution.pdf" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cq_linear_power_spectrum.pdf" beforeDir="false" afterPath="$PROJECT_DIR$/cq_linear_power_spectrum.pdf" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cq_phi.pdf" beforeDir="false" afterPath="$PROJECT_DIR$/cq_phi.pdf" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cq_predictions.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/cq_predictions.ipynb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/distances.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/distances.ipynb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/many_times.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/many_times.ipynb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mine.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/mine.ipynb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/neutrinohierarchy.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/neutrinohierarchy.ipynb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/one_k.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/one_k.ipynb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/one_time.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/one_time.ipynb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/phiprime.pdf" beforeDir="false" afterPath="$PROJECT_DIR$/phiprime.pdf" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/phiprime_late.pdf" beforeDir="false" afterPath="$PROJECT_DIR$/phiprime_late.pdf" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/test.pdf" beforeDir="false" afterPath="$PROJECT_DIR$/test.pdf" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/test2.pdf" beforeDir="false" afterPath="$PROJECT_DIR$/test2.pdf" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thermo.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/thermo.ipynb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/varying_neff.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/varying_neff.ipynb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/varying_pann.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/varying_pann.ipynb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/warmup.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/warmup.ipynb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../pk_ref.pre" beforeDir="false" afterPath="$PROJECT_DIR$/../pk_ref.pre" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../plot_CLASS_output.m" beforeDir="false" afterPath="$PROJECT_DIR$/../plot_CLASS_output.m" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../psd_FD_single.dat" beforeDir="false" afterPath="$PROJECT_DIR$/../psd_FD_single.dat" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../python/README" beforeDir="false" afterPath="$PROJECT_DIR$/../python/README" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../python/cclassy.pxd" beforeDir="false" afterPath="$PROJECT_DIR$/../python/cclassy.pxd" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../python/classy.pyx" beforeDir="false" afterPath="$PROJECT_DIR$/../python/classy.pyx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../python/extract_errors.py" beforeDir="false" afterPath="$PROJECT_DIR$/../python/extract_errors.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../python/interface_generator.py" beforeDir="false" afterPath="$PROJECT_DIR$/../python/interface_generator.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../python/setup.py" beforeDir="false" afterPath="$PROJECT_DIR$/../python/setup.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../python/test_class.py" beforeDir="false" afterPath="$PROJECT_DIR$/../python/test_class.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../scripts/cl_ST.py" beforeDir="false" afterPath="$PROJECT_DIR$/../scripts/cl_ST.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../scripts/cltt_terms.py" beforeDir="false" afterPath="$PROJECT_DIR$/../scripts/cltt_terms.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../scripts/distances.py" beforeDir="false" afterPath="$PROJECT_DIR$/../scripts/distances.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../scripts/many_times.py" beforeDir="false" afterPath="$PROJECT_DIR$/../scripts/many_times.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../scripts/neutrinohierarchy.py" beforeDir="false" afterPath="$PROJECT_DIR$/../scripts/neutrinohierarchy.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../scripts/one_k.py" beforeDir="false" afterPath="$PROJECT_DIR$/../scripts/one_k.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../scripts/one_time.py" beforeDir="false" afterPath="$PROJECT_DIR$/../scripts/one_time.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../scripts/thermo.py" beforeDir="false" afterPath="$PROJECT_DIR$/../scripts/thermo.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../scripts/varying_neff.py" beforeDir="false" afterPath="$PROJECT_DIR$/../scripts/varying_neff.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../scripts/varying_pann.py" beforeDir="false" afterPath="$PROJECT_DIR$/../scripts/varying_pann.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../scripts/warmup.py" beforeDir="false" afterPath="$PROJECT_DIR$/../scripts/warmup.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../source/background.c" beforeDir="false" afterPath="$PROJECT_DIR$/../source/background.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../source/background_old.c" beforeDir="false" afterPath="$PROJECT_DIR$/../source/background_old.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../source/input.c" beforeDir="false" afterPath="$PROJECT_DIR$/../source/input.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../source/perturbations.c" beforeDir="false" afterPath="$PROJECT_DIR$/../source/perturbations.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../source/perturbations_old.c" beforeDir="false" afterPath="$PROJECT_DIR$/../source/perturbations_old.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../source/thermodynamics.c" beforeDir="false" afterPath="$PROJECT_DIR$/../source/thermodynamics.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../test/test_hyperspherical.c" beforeDir="false" afterPath="$PROJECT_DIR$/../test/test_hyperspherical.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../test/test_loops_omp.c" beforeDir="false" afterPath="$PROJECT_DIR$/../test/test_loops_omp.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../tools/common.c" beforeDir="false" afterPath="$PROJECT_DIR$/../tools/common.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../tools/hermite3_interpolation_csource.h" beforeDir="false" afterPath="$PROJECT_DIR$/../tools/hermite3_interpolation_csource.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../tools/hermite4_interpolation_csource.h" beforeDir="false" afterPath="$PROJECT_DIR$/../tools/hermite4_interpolation_csource.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../tools/hermite6_interpolation_csource.h" beforeDir="false" afterPath="$PROJECT_DIR$/../tools/hermite6_interpolation_csource.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../tools/parser.c" beforeDir="false" afterPath="$PROJECT_DIR$/../tools/parser.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../tools/quadrature.c" beforeDir="false" afterPath="$PROJECT_DIR$/../tools/quadrature.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../tools/trigonometric_integrals.c" beforeDir="false" afterPath="$PROJECT_DIR$/../tools/trigonometric_integrals.c" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/.." />
+  </component>
+  <component name="MarkdownSettingsMigration">
+    <option name="stateVersion" value="1" />
+  </component>
+  <component name="ProjectId" id="2F2P9oHx0jSBSZeY7UchPjtPo9Y" />
+  <component name="ProjectLevelVcsManager" settingsEditedManually="true" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "RunOnceActivity.OpenProjectViewOnStart": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "WebServerToolWindowFactoryState": "false",
+    "last_opened_file_path": "/Users/elsateixeira/Downloads/class_hybrid/notebooks"
+  }
+}]]></component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="d743ef34-adf0-4bdf-b8b8-4d7cb53744c1" name="Changes" comment="" />
+      <created>1663687056957</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1663687056957</updated>
+      <workItem from="1663687058999" duration="617000" />
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+</project>
