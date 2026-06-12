@@ -535,7 +535,9 @@ int input_shooting(struct file_content * pfc,
                                        "omega_dcdmdr",
                                        "Omega_scf",
                                        "Omega_ini_dcdm",
-                                       "omega_ini_dcdm"};
+                                       "omega_ini_dcdm",
+                                       "Omega_cdm",
+                                       "omega_cdm"};
 
   /* array of corresponding parameters that must be adjusted in order to meet the target (= unknown parameters) */
   char * const unknown_namestrings[] = {"h",                        /* unknown param for target '100*theta_s' */
@@ -545,7 +547,9 @@ int input_shooting(struct file_content * pfc,
                                         "omega_ini_dcdm",           /* unknown param for target 'omega_dcdmdr' */
                                         "scf_shooting_parameter",   /* unknown param for target 'Omega_scf' */
                                         "Omega_dcdmdr",             /* unknown param for target 'Omega_ini_dcdm' */
-                                        "omega_dcdmdr"};             /* unknown param for target 'omega_ini_dcdm' */
+                                        "omega_dcdmdr",              /* unknown param for target 'omega_ini_dcdm' */
+                                        "Omega_ini_cdm",             /* unknown param for target 'Omega_cdm' */
+                                        "Omega_ini_cdm"};            /* unknown param for target 'omega_cdm' */
 
   /* for each target, module up to which we need to run CLASS in order
      to compute the targetted quantities (not running the whole code
@@ -557,7 +561,9 @@ int input_shooting(struct file_content * pfc,
                                         cs_background,     /* computation stage for target 'omega_dcdmdr' */
                                         cs_background,     /* computation stage for target 'Omega_scf' */
                                         cs_background,     /* computation stage for target 'Omega_ini_dcdm' */
-                                        cs_background};     /* computation stage for target 'omega_ini_dcdm' */
+                                        cs_background,     /* computation stage for target 'omega_ini_dcdm' */
+                                        cs_background,     /* computation stage for target 'Omega_cdm' */
+                                        cs_background};    /* computation stage for target 'omega_cdm' */
 
   struct fzerofun_workspace fzw;
 
@@ -879,6 +885,8 @@ int input_needs_shooting_for_target(struct file_content * pfc,
   case Omega_scf:
   case Omega_ini_dcdm:
   case omega_ini_dcdm:
+  case Omega_cdm:
+  case omega_cdm:
     /* Check that Omega's or omega's are nonzero: */
     if (target_value == 0.)
       *needs_shooting = _FALSE_;
@@ -1266,6 +1274,14 @@ int input_get_guess(double *xguess,
       if (gamma > 100)
         dxdy[index_guess] *= gamma/100;
       break;
+    case Omega_cdm:
+      xguess[index_guess] = pfzw->target_value[index_guess];
+      dxdy[index_guess] = 1.;
+      break;
+    case omega_cdm:
+      xguess[index_guess] = pfzw->target_value[index_guess]/ba.h/ba.h;
+      dxdy[index_guess] = 1./ba.h/ba.h;
+      break;
 
     case sigma8:
       /* Assume linear relationship between A_s and sigma8 and fix coefficient
@@ -1330,7 +1346,7 @@ int input_try_unknown_parameters(double * unknown_parameter,
   struct output op;           /* for output files */
 
   int i;
-  double rho_dcdm_today, rho_dr_today;
+  double rho_dcdm_today, rho_dr_today, rho_cdm_today;
   struct fzerofun_workspace * pfzw;
   int input_verbose;
   int flag;
@@ -1489,6 +1505,14 @@ int input_try_unknown_parameters(double * unknown_parameter,
       else
         rho_dr_today = 0.;
       output[i] = -(rho_dcdm_today+rho_dr_today)/(ba.H0*ba.H0)+ba.Omega0_dcdmdr;
+      break;
+    case Omega_cdm:
+      rho_cdm_today = ba.background_table[(ba.bt_size-1)*ba.bg_size+ba.index_bg_rho_cdm];
+      output[i] = rho_cdm_today/(ba.H0*ba.H0)-pfzw->target_value[i];
+      break;
+    case omega_cdm:
+      rho_cdm_today = ba.background_table[(ba.bt_size-1)*ba.bg_size+ba.index_bg_rho_cdm];
+      output[i] = rho_cdm_today/(ba.H0*ba.H0)-pfzw->target_value[i]/ba.h/ba.h;
       break;
     case sigma8:
       output[i] = fo.sigma8[fo.index_pk_m];
@@ -2508,6 +2532,24 @@ int input_read_parameters_species(struct file_content * pfc,
     has_cdm_userdefined = _TRUE_;
   }
   class_test(pba->Omega0_cdm<0,errmsg, "You cannot set the cold dark matter density to negative values.");
+
+  /* Initial coupled-CDM density used as the shooting variable. */
+  class_call(parser_read_double(pfc,"Omega_ini_cdm",&param1,&flag1,errmsg),
+             errmsg,
+             errmsg);
+  class_call(parser_read_double(pfc,"omega_ini_cdm",&param2,&flag2,errmsg),
+             errmsg,
+             errmsg);
+  class_test(((flag1 == _TRUE_) && (flag2 == _TRUE_)),
+             errmsg,
+             "You can only enter one of 'Omega_ini_cdm' or 'omega_ini_cdm'.");
+  if (flag1 == _TRUE_){
+    pba->Omega_ini_cdm = param1;
+  }
+  if (flag2 == _TRUE_){
+    pba->Omega_ini_cdm = param2/pba->h/pba->h;
+  }
+  class_test(pba->Omega_ini_cdm<0,errmsg, "You cannot set the initial cold dark matter density to a negative value.");
 
   /** 4) (Second part) Omega_0_m (total non-relativistic) */
   class_call(parser_read_double(pfc,"Omega_m",&param1,&flag1,errmsg),
@@ -5831,6 +5873,7 @@ int input_default_params(struct background *pba,
 
   /** 4) CDM density */
   pba->Omega0_cdm = 0.1201075/pow(pba->h,2);
+  pba->Omega_ini_cdm = pba->Omega0_cdm;
 
   /** 5) ncdm sector */
   /** 5.a) Number of distinct species */

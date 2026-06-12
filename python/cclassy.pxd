@@ -92,13 +92,14 @@ cdef extern from "class.h":
         double Omega0_ncdm_tot
         double Omega0_lambda
         double Omega0_fld
+        double Omega0_scf
+        double V0_scf
         double w0_fld
         double wa_fld
         double cs2_fld
         double Omega0_ur
         double Omega0_dcdmdr
         double Omega0_dr
-        double Omega0_scf
         double Omega0_k
         int bt_size
         double Omega0_m

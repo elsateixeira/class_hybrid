@@ -397,13 +397,15 @@ int background_functions(
   /* fluid's time-dependent equation of state parameter */
   double w_fld, dw_over_da, integral_fld;
   /* scalar field quantities */
-  double phi, phi_prime;
+  /* ET: Added extra variables here */
+  double phi=0., phi_prime=0., rho_cdm=0.;
   /* Since we only know a_prime_over_a after we have rho_tot,
      it is not possible to simply sum up p_tot_prime directly.
      Instead we sum up dp_dloga = p_prime/a_prime_over_a. The formula is
      p_prime = a_prime_over_a * dp_dloga = a_prime_over_a * Sum [ (w_prime/a_prime_over_a -3(1+w)w)rho].
      Note: The scalar field contribution must be added in the end, as an exception!*/
   double dp_dloga;
+
 
   /** - initialize local variables */
   rho_tot = 0.;
@@ -434,12 +436,23 @@ int background_functions(
   p_tot += 0;
   rho_m += pvecback[pba->index_bg_rho_b];
 
+  /** ET: Modified input for coupled CDM*/
+  if (pba->has_cdm == _TRUE_ && pba->has_scf == _TRUE_) {
+    pvecback[pba->index_bg_rho_cdm] = pvecback_B[pba->index_bi_rho_cdm]; /** integrated CDM energy density */
+    rho_tot += pvecback[pba->index_bg_rho_cdm];
+    p_tot += 0.;
+    rho_m += pvecback[pba->index_bg_rho_cdm];
+    rho_cdm = pvecback_B[pba->index_bi_rho_cdm];
+    //printf("rho_cdm test %g\n",pvecback[pba->index_bg_rho_cdm]);
+  }
+
   /* cdm */
-  if (pba->has_cdm == _TRUE_) {
+  if (pba->has_cdm == _TRUE_ && pba->has_scf == _FALSE_) {
     pvecback[pba->index_bg_rho_cdm] = pba->Omega0_cdm * pow(pba->H0,2) / pow(a,3);
     rho_tot += pvecback[pba->index_bg_rho_cdm];
     p_tot += 0.;
     rho_m += pvecback[pba->index_bg_rho_cdm];
+    rho_cdm = pvecback[pba->index_bg_rho_cdm];
   }
 
   /* idm */
@@ -470,6 +483,7 @@ int background_functions(
   }
 
   /* Scalar field */
+  /* ET: Added extra scf vectors here */
   if (pba->has_scf == _TRUE_) {
     phi = pvecback_B[pba->index_bi_phi_scf];
     phi_prime = pvecback_B[pba->index_bi_phi_prime_scf];
@@ -478,6 +492,9 @@ int background_functions(
     pvecback[pba->index_bg_V_scf] = V_scf(pba,phi); //V_scf(pba,phi); //write here potential as function of phi
     pvecback[pba->index_bg_dV_scf] = dV_scf(pba,phi); // dV_scf(pba,phi); //potential' as function of phi
     pvecback[pba->index_bg_ddV_scf] = ddV_scf(pba,phi); // ddV_scf(pba,phi); //potential'' as function of phi
+    pvecback[pba->index_bg_C_scf] = C_scf(pba,phi); //V_scf(pba,phi); //write here potential as function of phi
+    pvecback[pba->index_bg_dC_scf] = dC_scf(pba,phi); // dV_scf(pba,phi); //potential' as function of phi
+    pvecback[pba->index_bg_ddC_scf] = ddC_scf(pba,phi); // ddV_scf(pba,phi); //potential'' as function of phi
     pvecback[pba->index_bg_rho_scf] = (phi_prime*phi_prime/(2*a*a) + V_scf(pba,phi))/3.; // energy of the scalar field. The field units are set automatically by setting the initial conditions
     pvecback[pba->index_bg_p_scf] =(phi_prime*phi_prime/(2*a*a) - V_scf(pba,phi))/3.; // pressure of the scalar field
     rho_tot += pvecback[pba->index_bg_rho_scf];
@@ -581,6 +598,15 @@ int background_functions(
   /** - compute derivative of H with respect to conformal time */
   pvecback[pba->index_bg_H_prime] = - (3./2.) * (rho_tot + p_tot) * a + pba->K/a;
 
+  /* ET: Added extra vectors here that need previous definitions*/
+  if (pba->has_scf == _TRUE_) {
+    pvecback[pba->index_bg_Q_scf] = Q_scf(pba,phi,phi_prime,rho_cdm,a,pvecback); /** background coupling function Q */
+    pvecback[pba->index_bg_m_scf] = m_scf(pba,phi); /** background mass function m */
+    pvecback[pba->index_bg_B_cff_scf] = B_cff_scf(pba,phi,phi_prime,rho_cdm,a,pvecback);
+    pvecback[pba->index_bg_B1_scf] = B1_scf(pba,phi,phi_prime,rho_cdm,a,pvecback);
+    pvecback[pba->index_bg_B2_scf] = B2_scf(pba,phi,phi_prime,rho_cdm,a,pvecback);
+      }
+
   /* Total energy density*/
   pvecback[pba->index_bg_rho_tot] = rho_tot;
 
@@ -591,8 +617,9 @@ int background_functions(
   pvecback[pba->index_bg_p_tot_prime] = a*pvecback[pba->index_bg_H]*dp_dloga;
   if (pba->has_scf == _TRUE_) {
     /** The contribution of scf was not added to dp_dloga, add p_scf_prime here: */
-    pvecback[pba->index_bg_p_prime_scf] = pvecback[pba->index_bg_phi_prime_scf]*
-      (-pvecback[pba->index_bg_phi_prime_scf]*pvecback[pba->index_bg_H]/a-2./3.*pvecback[pba->index_bg_dV_scf]);
+    /* ET: Added coupling here */
+   pvecback[pba->index_bg_p_prime_scf] = pvecback[pba->index_bg_phi_prime_scf]*
+      (-pvecback[pba->index_bg_phi_prime_scf]*pvecback[pba->index_bg_H]/a-2./3.*pvecback[pba->index_bg_dV_scf]+1./3*Q_scf(pba,phi,phi_prime,rho_cdm,a,pvecback));
     pvecback[pba->index_bg_p_tot_prime] += pvecback[pba->index_bg_p_prime_scf];
   }
 
@@ -1044,7 +1071,7 @@ int background_indices(
   /* - index for rho_b (baryon density) */
   class_define_index(pba->index_bg_rho_b,_TRUE_,index_bg,1);
 
-  /* - index for rho_cdm */
+  /* ET: added index for rho_cdm */
   class_define_index(pba->index_bg_rho_cdm,pba->has_cdm,index_bg,1);
 
   /* - index for rho_idm  */
@@ -1064,14 +1091,23 @@ int background_indices(
   class_define_index(pba->index_bg_rho_dr,pba->has_dr,index_bg,1);
 
   /* - indices for scalar field */
+  /* ET: Added corresponding extra indices here */
   class_define_index(pba->index_bg_phi_scf,pba->has_scf,index_bg,1);
   class_define_index(pba->index_bg_phi_prime_scf,pba->has_scf,index_bg,1);
   class_define_index(pba->index_bg_V_scf,pba->has_scf,index_bg,1);
   class_define_index(pba->index_bg_dV_scf,pba->has_scf,index_bg,1);
   class_define_index(pba->index_bg_ddV_scf,pba->has_scf,index_bg,1);
+  class_define_index(pba->index_bg_C_scf,pba->has_scf,index_bg,1);
+  class_define_index(pba->index_bg_dC_scf,pba->has_scf,index_bg,1);
+  class_define_index(pba->index_bg_ddC_scf,pba->has_scf,index_bg,1);
   class_define_index(pba->index_bg_rho_scf,pba->has_scf,index_bg,1);
   class_define_index(pba->index_bg_p_scf,pba->has_scf,index_bg,1);
   class_define_index(pba->index_bg_p_prime_scf,pba->has_scf,index_bg,1);
+  class_define_index(pba->index_bg_Q_scf,pba->has_scf,index_bg,1);
+  class_define_index(pba->index_bg_m_scf,pba->has_scf,index_bg,1);
+  class_define_index(pba->index_bg_B_cff_scf,pba->has_scf,index_bg,1);
+  class_define_index(pba->index_bg_B1_scf,pba->has_scf,index_bg,1);
+  class_define_index(pba->index_bg_B2_scf,pba->has_scf,index_bg,1);
 
   /* - index for Lambda */
   class_define_index(pba->index_bg_rho_lambda,pba->has_lambda,index_bg,1);
@@ -1155,6 +1191,10 @@ int background_indices(
 
   /* -> index for conformal time in vector of variables to integrate */
   class_define_index(pba->index_bi_tau,_TRUE_,index_bi,1);
+
+  /* -> energy density in CDM */
+  /* ET: Modified need for CDM evolution depending on coupling */
+  class_define_index(pba->index_bi_rho_cdm,(pba->has_cdm && pba->has_scf),index_bi,1);
 
   /* -> energy density in DCDM */
   class_define_index(pba->index_bi_rho_dcdm,pba->has_dcdm,index_bi,1);
@@ -2056,6 +2096,12 @@ int background_solve(
                -pba->background_table[pba->index_bg_rho_g])
     /(7./8.*pow(4./11.,4./3.)*pba->background_table[pba->index_bg_rho_g]);
 
+  if (pba->has_scf == _TRUE_) {
+    pba->V0_scf =
+      pba->background_table[(pba->bt_size-1)*pba->bg_size+pba->index_bg_V_scf]
+      /((1.e-120)*(1.44983e113));
+  }
+
   /** - send information to standard output */
   if (pba->background_verbose > 0) {
     printf(" -> age = %f Gyr\n",pba->age);
@@ -2080,12 +2126,13 @@ int background_solve(
         printf("     -> Omega_Lambda = %g, wished %g\n",
                pba->background_table[(pba->bt_size-1)*pba->bg_size+pba->index_bg_rho_lambda]/pba->background_table[(pba->bt_size-1)*pba->bg_size+pba->index_bg_rho_crit], pba->Omega0_lambda);
       }
-      printf("     -> parameters: [lambda, alpha, A, B] = \n");
+      printf("     -> parameters: [lambda, V0, g, phi, phi'] = \n");
       printf("                    [");
       for (index_scf=0; index_scf<pba->scf_parameters_size-1; index_scf++) {
         printf("%.3f, ",pba->scf_parameters[index_scf]);
       }
       printf("%.3f]\n",pba->scf_parameters[pba->scf_parameters_size-1]);
+      printf("     -> V0_scf = %f\n",pba->V0_scf);
     }
   }
 
@@ -2144,7 +2191,8 @@ int background_initial_conditions(
   double a;
 
   double rho_ncdm, p_ncdm, rho_ncdm_rel_tot=0.;
-  double f,Omega_rad, rho_rad;
+  /* ET: Added extra cdm variables here */
+  double f,Omega_rad, rho_rad, Omega_cdm, rho_cdm;
   int counter,is_early_enough,n_ncdm;
   double scf_lambda;
   double rho_fld_today;
@@ -2256,6 +2304,24 @@ int background_initial_conditions(
 
   }
 
+  /** Coupled CDM */
+  /* ET: Added here CDM evolution according to shooting of Omega_ini_cdm */
+ if (pba->has_cdm == _TRUE_ && pba->has_scf == _TRUE_){
+    /* Remember that the critical density today in CLASS conventions is H0^2 */
+    Omega_cdm = pba->Omega0_cdm;
+    pvecback_integration[pba->index_bi_rho_cdm] =
+      pba->Omega_ini_cdm*pba->H0*pba->H0/pow(a,3);
+    //if (pba->background_verbose > 2)
+    /** printf("Density is %g. H_today=%g. Omega_ini=%g\n",pvecback_integration[pba->index_bi_rho_cdm],pba->H0,pba->Omega_ini_cdm); */
+  }
+
+ if (pba->has_cdm == _TRUE_ && pba->has_scf == _FALSE_){
+    /* Remember that the critical density today in CLASS conventions is H0^2 */
+    Omega_cdm = pba->Omega0_cdm;
+    //if (pba->background_verbose > 2)
+    /** printf("Density is %g. H_today=%g. Omega_ini=%g\n",pvecback_integration[pba->index_bi_rho_cdm],pba->H0,pba->Omega_ini_cdm); */
+  }
+
   /** - Fix initial value of \f$ \phi, \phi' \f$
    * set directly in the radiation attractor => fixes the units in terms of rho_ur
    *
@@ -2284,12 +2350,13 @@ int background_initial_conditions(
       pvecback_integration[pba->index_bi_phi_scf] = pba->phi_ini_scf;
       pvecback_integration[pba->index_bi_phi_prime_scf] = pba->phi_prime_ini_scf;
     }
+    /* ET: corrected this check that was not right in original version of code */
     class_test(!isfinite(pvecback_integration[pba->index_bi_phi_scf]) ||
-               !isfinite(pvecback_integration[pba->index_bi_phi_scf]),
+               !isfinite(pvecback_integration[pba->index_bi_phi_prime_scf]),
                pba->error_message,
                "initial phi = %e phi_prime = %e -> check initial conditions",
                pvecback_integration[pba->index_bi_phi_scf],
-               pvecback_integration[pba->index_bi_phi_scf]);
+               pvecback_integration[pba->index_bi_phi_prime_scf]);
   }
 
   /* Infer pvecback from pvecback_integration */
@@ -2458,6 +2525,7 @@ int background_output_titles(
   class_store_columntitle(titles,"(.)rho_dcdm",pba->has_dcdm);
   class_store_columntitle(titles,"(.)rho_dr",pba->has_dr);
 
+  /* ET: Add new variables to print */
   class_store_columntitle(titles,"(.)rho_scf",pba->has_scf);
   class_store_columntitle(titles,"(.)p_scf",pba->has_scf);
   class_store_columntitle(titles,"(.)p_prime_scf",pba->has_scf);
@@ -2466,6 +2534,14 @@ int background_output_titles(
   class_store_columntitle(titles,"V_scf",pba->has_scf);
   class_store_columntitle(titles,"V'_scf",pba->has_scf);
   class_store_columntitle(titles,"V''_scf",pba->has_scf);
+  class_store_columntitle(titles,"Q_scf",pba->has_scf);
+  class_store_columntitle(titles,"m_scf",pba->has_scf);
+  class_store_columntitle(titles,"C_scf",pba->has_scf);
+  class_store_columntitle(titles,"dC_scf",pba->has_scf);
+  class_store_columntitle(titles,"ddC_scf",pba->has_scf);
+  class_store_columntitle(titles,"B_cff_scf",pba->has_scf);
+  class_store_columntitle(titles,"B1_scf",pba->has_scf);
+  class_store_columntitle(titles,"B2_scf",pba->has_scf);
 
   class_store_columntitle(titles,"(.)rho_tot",_TRUE_);
   class_store_columntitle(titles,"(.)p_tot",_TRUE_);
@@ -2534,6 +2610,7 @@ int background_output_data(
     class_store_double(dataptr,pvecback[pba->index_bg_rho_dcdm],pba->has_dcdm,storeidx);
     class_store_double(dataptr,pvecback[pba->index_bg_rho_dr],pba->has_dr,storeidx);
 
+    /* ET: Add new variables to print */
     class_store_double(dataptr,pvecback[pba->index_bg_rho_scf],pba->has_scf,storeidx);
     class_store_double(dataptr,pvecback[pba->index_bg_p_scf],pba->has_scf,storeidx);
     class_store_double(dataptr,pvecback[pba->index_bg_p_prime_scf],pba->has_scf,storeidx);
@@ -2542,6 +2619,14 @@ int background_output_data(
     class_store_double(dataptr,pvecback[pba->index_bg_V_scf],pba->has_scf,storeidx);
     class_store_double(dataptr,pvecback[pba->index_bg_dV_scf],pba->has_scf,storeidx);
     class_store_double(dataptr,pvecback[pba->index_bg_ddV_scf],pba->has_scf,storeidx);
+    class_store_double(dataptr,pvecback[pba->index_bg_Q_scf],pba->has_scf,storeidx);
+    class_store_double(dataptr,pvecback[pba->index_bg_m_scf],pba->has_scf,storeidx);
+    class_store_double(dataptr,pvecback[pba->index_bg_C_scf],pba->has_scf,storeidx);
+    class_store_double(dataptr,pvecback[pba->index_bg_dC_scf],pba->has_scf,storeidx);
+    class_store_double(dataptr,pvecback[pba->index_bg_ddC_scf],pba->has_scf,storeidx);
+    class_store_double(dataptr,pvecback[pba->index_bg_B_cff_scf],pba->has_scf,storeidx);
+    class_store_double(dataptr,pvecback[pba->index_bg_B1_scf],pba->has_scf,storeidx);
+    class_store_double(dataptr,pvecback[pba->index_bg_B2_scf],pba->has_scf,storeidx);
 
     class_store_double(dataptr,pvecback[pba->index_bg_rho_tot],_TRUE_,storeidx);
     class_store_double(dataptr,pvecback[pba->index_bg_p_tot],_TRUE_,storeidx);
@@ -2664,7 +2749,24 @@ int background_derivs(
     /** - Scalar field equation: \f$ \phi'' + 2 a H \phi' + a^2 dV = 0 \f$  (note H is wrt cosmological time)
         written as \f$ d\phi/dlna = phi' / (aH) \f$ and \f$ d\phi'/dlna = -2*phi' - (a/H) dV \f$ */
     dy[pba->index_bi_phi_scf] = y[pba->index_bi_phi_prime_scf]/a/H;
-    dy[pba->index_bi_phi_prime_scf] = - 2*y[pba->index_bi_phi_prime_scf] - a*dV_scf(pba,y[pba->index_bi_phi_scf])/H ;
+    dy[pba->index_bi_phi_prime_scf] =
+      -2.*y[pba->index_bi_phi_prime_scf]
+      -a/H*(dV_scf(pba,y[pba->index_bi_phi_scf])
+            -Q_scf(pba,
+                   y[pba->index_bi_phi_scf],
+                   y[pba->index_bi_phi_prime_scf],
+                   y[pba->index_bi_rho_cdm],
+                   a,
+                   pvecback));
+    dy[pba->index_bi_rho_cdm] =
+      -3.*y[pba->index_bi_rho_cdm]
+      -y[pba->index_bi_phi_prime_scf]
+       *Q_scf(pba,
+              y[pba->index_bi_phi_scf],
+              y[pba->index_bi_phi_prime_scf],
+              y[pba->index_bi_rho_cdm],
+              a,
+              pvecback)/(3.*a*H);
   }
 
   return _SUCCESS_;
@@ -2907,101 +3009,133 @@ int background_output_budget(
  and \f$ \rho^{class} \f$ has the proper dimension \f$ Mpc^-2 \f$.
 */
 
-double V_e_scf(struct background *pba,
+/* ET: Added potential function here. Can be easily modified here along with its derivatives to include other potentials. */
+double V_scf(struct background *pba,
                double phi
                ) {
   double scf_lambda = pba->scf_parameters[0];
-  //  double scf_alpha  = pba->scf_parameters[1];
-  //  double scf_A      = pba->scf_parameters[2];
-  //  double scf_B      = pba->scf_parameters[3];
+  double scf_V0  = pba->scf_parameters[1];
 
-  return  exp(-scf_lambda*phi);
+  //return  scf_V0*(1.e-120)*(1.44983e113)*exp(-scf_lambda*phi);
+  return scf_V0*(1.e-120)*(1.44983e113);
 }
 
-double dV_e_scf(struct background *pba,
+double dV_scf(struct background *pba,
                 double phi
                 ) {
   double scf_lambda = pba->scf_parameters[0];
-  //  double scf_alpha  = pba->scf_parameters[1];
-  //  double scf_A      = pba->scf_parameters[2];
-  //  double scf_B      = pba->scf_parameters[3];
 
-  return -scf_lambda*V_e_scf(pba,phi);
+  return 0.;
 }
 
-double ddV_e_scf(struct background *pba,
+double ddV_scf(struct background *pba,
                  double phi
                  ) {
   double scf_lambda = pba->scf_parameters[0];
-  //  double scf_alpha  = pba->scf_parameters[1];
-  //  double scf_A      = pba->scf_parameters[2];
-  //  double scf_B      = pba->scf_parameters[3];
 
-  return pow(-scf_lambda,2)*V_e_scf(pba,phi);
+  return 0.;
 }
 
-
-/** parameters and functions for the polynomial coefficient
- * \f$ V_p = (\phi - B)^\alpha + A \f$(polynomial bump)
- *
- * double scf_alpha = 2;
- *
- * double scf_B = 34.8;
- *
- * double scf_A = 0.01; (values for their Figure 2)
- */
-
-double V_p_scf(
-               struct background *pba,
-               double phi) {
-  //  double scf_lambda = pba->scf_parameters[0];
-  double scf_alpha  = pba->scf_parameters[1];
-  double scf_A      = pba->scf_parameters[2];
-  double scf_B      = pba->scf_parameters[3];
-
-  return  pow(phi - scf_B,  scf_alpha) +  scf_A;
-}
-
-double dV_p_scf(
-                struct background *pba,
-                double phi) {
-
-  //  double scf_lambda = pba->scf_parameters[0];
-  double scf_alpha  = pba->scf_parameters[1];
-  //  double scf_A      = pba->scf_parameters[2];
-  double scf_B      = pba->scf_parameters[3];
-
-  return   scf_alpha*pow(phi -  scf_B,  scf_alpha - 1);
-}
-
-double ddV_p_scf(
-                 struct background *pba,
-                 double phi) {
-  //  double scf_lambda = pba->scf_parameters[0];
-  double scf_alpha  = pba->scf_parameters[1];
-  //  double scf_A      = pba->scf_parameters[2];
-  double scf_B      = pba->scf_parameters[3];
-
-  return  scf_alpha*(scf_alpha - 1.)*pow(phi -  scf_B,  scf_alpha - 2);
-}
-
-/** Fianlly we can obtain the overall potential \f$ V = V_p*V_e \f$
- */
-
-double V_scf(
-             struct background *pba,
+double m_scf(struct background *pba,
              double phi) {
-  return  V_e_scf(pba,phi)*V_p_scf(pba,phi);
+  return pba->scf_parameters[2]*phi*3.80767e56;
 }
 
-double dV_scf(
-              struct background *pba,
-              double phi) {
-  return dV_e_scf(pba,phi)*V_p_scf(pba,phi) + V_e_scf(pba,phi)*dV_p_scf(pba,phi);
+/* ET: Added conformal function here. Can be easily modified along with its derivatives to include other couplings */
+double C_scf(
+             struct background *pba,
+             double phi
+           ) {
+
+  //double scf_g  = pba->scf_parameters[2];
+
+  return pow(phi,2.);
+
+   // return exp(2.*scf_beta*phi);;
 }
 
-double ddV_scf(
-               struct background *pba,
-               double phi) {
-  return ddV_e_scf(pba,phi)*V_p_scf(pba,phi) + 2*dV_e_scf(pba,phi)*dV_p_scf(pba,phi) + V_e_scf(pba,phi)*ddV_p_scf(pba,phi);
+double dC_scf(
+             struct background *pba,
+             double phi
+           ) {
+
+  //double scf_g  = pba->scf_parameters[2];
+
+  return 2.*phi;
+
+   // return 2.*scf_beta*exp(2.*scf_beta*phi);
+}
+
+double ddC_scf(
+             struct background *pba,
+             double phi
+           ) {
+
+ //double scf_g  = pba->scf_parameters[2];
+
+  // return pow(2.*scf_beta,2.0)*exp(2.*scf_beta*phi);
+
+   return 2.;
+}
+
+/* ET: Added coupling function here in terms of the conformal function. Can be easily modified to other functional dependances */
+double Q_scf(
+             struct background *pba,
+             double phi,
+             double phi_prime,
+             double rho_cdm,
+             double a,
+             double *pvecback) {
+
+  double scf_g  = pba->scf_parameters[2];
+
+  //return - 6.0*rho_cdm/phi;
+
+  return - 3.0*rho_cdm*dC_scf(pba,phi)/(2.*C_scf(pba,phi));
+
+   // return 0;
+}
+
+/* ET: The functions below are used in perturbations.c to define the coupling perturbation delta_Q_scf */
+double B_cff_scf(
+                struct background *pba,
+                double phi,
+                double phi_prime,
+                double rho_cdm,
+                double a,
+                double * pvecback) { //coefficient of delta Q used in the perturbation module
+
+      double scf_g  = pba->scf_parameters[2];
+
+  return - 3.0*rho_cdm/(a*a*C_scf(pba,phi));
+    // return 0.0;
+
+}
+
+double B1_scf(
+                struct background *pba,
+                double phi,
+                double phi_prime,
+                double rho_cdm,
+                double a,
+                double * pvecback) { //B1 in delta Q used in the perturbation module
+
+            double scf_g  = pba->scf_parameters[2];
+
+  return (1./2.)*a*a*dC_scf(pba,phi);
+
+}
+
+double B2_scf(
+                struct background *pba,
+                double phi,
+                double phi_prime,
+                double rho_cdm,
+                double a,
+                double * pvecback) { //B2 in delta Q used in the perturbation module
+
+          double scf_g  = pba->scf_parameters[2];
+
+  return (1./2.)*a*a*ddC_scf(pba,phi) + Q_scf(pba,phi,phi_prime,rho_cdm,a,pvecback)*a*a*dC_scf(pba,phi)/(3.0*rho_cdm);
+
 }
