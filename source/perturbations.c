@@ -618,7 +618,6 @@ int perturb_init(
     }
   }
 
-  /*
   class_test((pba->h > _h_BIG_) || (pba->h < _h_SMALL_),
              ppt->error_message,
              "Your value of pba->h=%e is out of the bounds [%e , %e] and could cause a crash of the perturbation ODE integration. If you want to force this barrier, you may comment it out in perturbation.c",
@@ -632,14 +631,13 @@ int perturb_init(
              pba->Omega0_b*pba->h*pba->h,
              _omegab_SMALL_,
              _omegab_BIG_);
-  */
 
-  /** - initialize all indices and lists in perturbs structure using perturb_indices() */
+  /** - initialize all indices and lists in perturbs structure using perturb_indices_of_perturbs() */
 
   class_call(perturb_indices(ppr,
-                             pba,
-                             pth,
-                             ppt),
+                                         pba,
+                                         pth,
+                                         ppt),
              ppt->error_message,
              ppt->error_message);
 
@@ -973,11 +971,11 @@ int perturb_free(
  */
 
 int perturb_indices(
-                    struct precision * ppr,
-                    struct background * pba,
-                    struct thermo * pth,
-                    struct perturbs * ppt
-                    ) {
+                                struct precision * ppr,
+                                struct background * pba,
+                                struct thermo * pth,
+                                struct perturbs * ppt
+                                ) {
 
   /** Summary: */
 
@@ -1173,7 +1171,8 @@ int perturb_indices(
         ppt->has_source_theta_tot = _TRUE_;
         ppt->has_source_theta_g = _TRUE_;
         ppt->has_source_theta_b = _TRUE_;
-        if ((pba->has_cdm == _TRUE_) && (ppt->gauge != synchronous))
+        /* ET: Define theta_cdm in synchronous gauge as well if there is scf/coupling */
+        if (pba->has_cdm == _TRUE_ && ((ppt->gauge != synchronous) || (pba->has_scf == _TRUE_)))
           ppt->has_source_theta_cdm = _TRUE_;
         if (pba->has_dcdm == _TRUE_)
           ppt->has_source_theta_dcdm = _TRUE_;
@@ -3155,8 +3154,19 @@ int perturb_prepare_k_output(struct background * pba,
       class_store_columntitle(ppt->scalar_titles, "theta_dr", pba->has_dr);
       class_store_columntitle(ppt->scalar_titles, "shear_dr", pba->has_dr);
       /* Scalar field scf */
+      /* ET: Added extra scf variables here*/
       class_store_columntitle(ppt->scalar_titles, "delta_scf", pba->has_scf);
       class_store_columntitle(ppt->scalar_titles, "theta_scf", pba->has_scf);
+      class_store_columntitle(ppt->scalar_titles, "delta_phi_scf", pba->has_scf);
+      class_store_columntitle(ppt->scalar_titles, "theta_phi_prime_scf", pba->has_scf);
+      class_store_columntitle(ppt->scalar_titles, "delta_rho_cdm", pba->has_scf);
+      class_store_columntitle(ppt->scalar_titles, "delta_p_cdm", pba->has_scf);
+      class_store_columntitle(ppt->scalar_titles, "delta_rho_scf", pba->has_scf);
+      class_store_columntitle(ppt->scalar_titles, "delta_p_scf", pba->has_scf);
+      class_store_columntitle(ppt->scalar_titles, "delta_Q_scf", pba->has_scf);
+      class_store_columntitle(ppt->scalar_titles, "cs2_scf", pba->has_scf);
+      class_store_columntitle(ppt->scalar_titles, "delta_mtot", pba->has_cdm);
+      class_store_columntitle(ppt->scalar_titles, "delta_mtot_prime", pba->has_cdm);
       /** Fluid */
       class_store_columntitle(ppt->scalar_titles, "delta_rho_fld", pba->has_fld);
       class_store_columntitle(ppt->scalar_titles, "rho_plus_p_theta_fld", pba->has_fld);
@@ -3719,7 +3729,8 @@ int perturb_vector_init(
     /* cdm */
 
     class_define_index(ppv->index_pt_delta_cdm,pba->has_cdm,index_pt,1); /* cdm density */
-    class_define_index(ppv->index_pt_theta_cdm,pba->has_cdm && (ppt->gauge == newtonian),index_pt,1); /* cdm velocity */
+    /* ET: Define theta_cdm in synchronous gauge as well if there is scf/coupling */
+    class_define_index(ppv->index_pt_theta_cdm,(pba->has_cdm && (ppt->gauge == newtonian || pba->has_scf)),index_pt,1); /* class_define_index(ppv->index_pt_theta_cdm,pba->has_cdm && (ppt->gauge == newtonian),index_pt,1); /* cdm velocity */
 
     /* idm_dr */
     class_define_index(ppv->index_pt_delta_idm_dr,pba->has_idm_dr,index_pt,1); /* idm_dr density */
@@ -3820,6 +3831,8 @@ int perturb_vector_init(
 
     /* metric perturbation eta of synchronous gauge */
     class_define_index(ppv->index_pt_eta,ppt->gauge == synchronous,index_pt,1);
+    /* ET: metric perturbation h of synchronous gauge */
+    class_define_index(ppv->index_pt_h,ppt->gauge == synchronous,index_pt,1);
 
     /* metric perturbation phi of newtonian gauge ( we could fix it
        using Einstein equations as a constraint equation for phi, but
@@ -4170,7 +4183,8 @@ int perturb_vector_init(
         ppv->y[ppv->index_pt_delta_cdm] =
           ppw->pv->y[ppw->pv->index_pt_delta_cdm];
 
-        if (ppt->gauge == newtonian) {
+        /* ET: Define theta_cdm in synchronous gauge as well if there is scf/coupling */
+        if (ppt->gauge == newtonian || pba->has_scf == _TRUE_) {
           ppv->y[ppv->index_pt_theta_cdm] =
             ppw->pv->y[ppw->pv->index_pt_theta_cdm];
         }
@@ -4228,6 +4242,8 @@ int perturb_vector_init(
       if (ppt->gauge == synchronous)
         ppv->y[ppv->index_pt_eta] =
           ppw->pv->y[ppw->pv->index_pt_eta];
+        ppv->y[ppv->index_pt_h] =
+          ppw->pv->y[ppw->pv->index_pt_h];
 
       if (ppt->gauge == newtonian)
         ppv->y[ppv->index_pt_phi] =
@@ -5081,7 +5097,8 @@ int perturb_initial_conditions(struct precision * ppr,
 
   double a,a_prime_over_a;
   double w_fld,dw_over_da_fld,integral_fld;
-  double delta_ur=0.,theta_ur=0.,shear_ur=0.,l3_ur=0.,eta=0.,delta_cdm=0.,alpha, alpha_prime;
+  /* ET: Add initial condition for integration of metric perturbation h */
+  double delta_ur=0.,theta_ur=0.,shear_ur=0.,l3_ur=0.,eta=0.,hini=0.,delta_cdm=0.,alpha, alpha_prime;
   double delta_dr=0;
   double q,epsilon,k2;
   int index_q,n_ncdm,idx;
@@ -5233,7 +5250,7 @@ int perturb_initial_conditions(struct precision * ppr,
 
       if (pba->has_cdm == _TRUE_) {
         ppw->pv->y[ppw->pv->index_pt_delta_cdm] = 3./4.*ppw->pv->y[ppw->pv->index_pt_delta_g]; /* cdm density */
-        /* cdm velocity vanishes in the synchronous gauge */
+        ppw->pv->y[ppw->pv->index_pt_theta_cdm] = 0.;/* cdm velocity vanishes in the synchronous gauge */
       }
 
       /* interacting dark matter */
@@ -5270,6 +5287,7 @@ int perturb_initial_conditions(struct precision * ppr,
          *  and assume theta, delta_rho as for perfect fluid
          *  with \f$ c_s^2 = 1 \f$ and w = 1/3 (ASSUMES radiation TRACKING)
          */
+        /* ET: Since we have late time DE we can just use zero initial conditions and the field will adjust */
 
         ppw->pv->y[ppw->pv->index_pt_phi_scf] = 0.;
         /*  a*a/k/k/ppw->pvecback[pba->index_bg_phi_prime_scf]*k*ktau_three/4.*1./(4.-6.*(1./3.)+3.*1.) * (ppw->pvecback[pba->index_bg_rho_scf] + ppw->pvecback[pba->index_bg_p_scf])* ppr->curvature_ini * s2_squared; */
@@ -5299,6 +5317,8 @@ int perturb_initial_conditions(struct precision * ppr,
       //eta = ppr->curvature_ini * (1.-ktau_two/12./(15.+4.*fracnu)*(5.+4.*fracnu - (16.*fracnu*fracnu+280.*fracnu+325)/10./(2.*fracnu+15.)*tau*om)) /  s2_squared;
       //eta = ppr->curvature_ini * s2_squared * (1.-ktau_two/12./(15.+4.*fracnu)*(15.*s2_squared-10.+4.*s2_squared*fracnu - (16.*fracnu*fracnu+280.*fracnu+325)/10./(2.*fracnu+15.)*tau*om));
       eta = ppr->curvature_ini * (1.-ktau_two/12./(15.+4.*fracnu)*(5.+4.*s2_squared*fracnu - (16.*fracnu*fracnu+280.*fracnu+325)/10./(2.*fracnu+15.)*tau*om));
+      /* ET: Add initial condition for the evolution of the metric perturbation h */
+      hini = ktau_two/2. * (1.-om*tau/5.)* ppr->curvature_ini * s2_squared;
 
     }
 
@@ -5445,8 +5465,10 @@ int perturb_initial_conditions(struct precision * ppr,
     /** - (c) If the needed gauge is really the synchronous gauge, we need to affect the previously computed value of eta to the actual variable eta */
 
     if (ppt->gauge == synchronous) {
+      /* ET: Include evolution equation for h as well */
 
       ppw->pv->y[ppw->pv->index_pt_eta] = eta;
+      ppw->pv->y[ppw->pv->index_pt_h] = hini;
     }
 
 
@@ -5497,8 +5519,14 @@ int perturb_initial_conditions(struct precision * ppr,
       ppw->pv->y[ppw->pv->index_pt_delta_b] -= 3.*a_prime_over_a*alpha;
       ppw->pv->y[ppw->pv->index_pt_theta_b] += k*k*alpha;
 
-      if (pba->has_cdm == _TRUE_) {
-        ppw->pv->y[ppw->pv->index_pt_delta_cdm] -= 3.*a_prime_over_a*alpha;
+      if (pba->has_cdm == _TRUE_ && pba->has_scf == _TRUE_) {
+        /* ET: Added here extra term in coupling */
+        ppw->pv->y[ppw->pv->index_pt_delta_cdm] -= (3.*a_prime_over_a*alpha + alpha*ppw->pvecback[pba->index_bg_phi_prime_scf]*ppw->pvecback[pba->index_bg_Q_scf]/(3.*ppw->pvecback[pba->index_bg_rho_cdm]));
+        ppw->pv->y[ppw->pv->index_pt_theta_cdm] = k*k*alpha;
+      }
+
+      if (pba->has_cdm == _TRUE_ && pba->has_scf == _FALSE_) {
+        ppw->pv->y[ppw->pv->index_pt_delta_cdm] -= (3.*a_prime_over_a*alpha);
         ppw->pv->y[ppw->pv->index_pt_theta_cdm] = k*k*alpha;
       }
 
@@ -5527,11 +5555,12 @@ int perturb_initial_conditions(struct precision * ppr,
         alpha_prime = 0.0;
         /* - 2. * a_prime_over_a * alpha + eta
            - 4.5 * (a2/k2) * ppw->rho_plus_p_shear; */
-
+        /* ET: Added here extra terms in coupling */
         ppw->pv->y[ppw->pv->index_pt_phi_scf] += alpha*ppw->pvecback[pba->index_bg_phi_prime_scf];
         ppw->pv->y[ppw->pv->index_pt_phi_prime_scf] +=
           (-2.*a_prime_over_a*alpha*ppw->pvecback[pba->index_bg_phi_prime_scf]
-           -a*a* dV_scf(pba,ppw->pvecback[pba->index_bg_phi_scf])*alpha
+           -a*a*dV_scf(pba,ppw->pvecback[pba->index_bg_phi_scf])*alpha
+           +a*a*ppw->pvecback[pba->index_bg_Q_scf]*alpha
            +ppw->pvecback[pba->index_bg_phi_prime_scf]*alpha_prime);
       }
 
@@ -6368,8 +6397,22 @@ int perturb_einstein(
        gauge-independent variables (you could comment this out if you
        really want gauge-dependent results) */
 
-    if (ppt->has_source_delta_m == _TRUE_) {
-      ppw->delta_m += 3. *ppw->pvecback[pba->index_bg_a]*ppw->pvecback[pba->index_bg_H] * ppw->theta_m/k2;
+    if (ppt->has_source_delta_m == _TRUE_ && ppt->has_source_delta_scf == _TRUE_) {
+      /* ET: Added here extra terms in coupling */
+      ppw->delta_m += (3. *ppw->pvecback[pba->index_bg_a]*ppw->pvecback[pba->index_bg_H] + ppw->pvecback[pba->index_bg_Q_scf]*ppw->pvecback[pba->index_bg_phi_prime_scf]*ppw->pvecback[pba->index_bg_rho_cdm]/(3.*ppw->pvecback[pba->index_bg_rho_cdm] + 3.*ppw->pvecback[pba->index_bg_rho_b]) ) * ppw->theta_m/k2;
+      // note: until 2.4.3 there was a typo, the factor was (-2 H'/H) instead
+      // of (3 aH). There is the same typo in the CLASSgal paper
+      // 1307.1459v1,v2,v3. It came from a confusion between (1+w_total)
+      // and (1+w_matter)=1 [the latter is the relevant one here].
+      //
+      // note2: at this point this gauge-invariant variable is only
+      // valid if all matter components are pressureless and
+      // stable. This relation will be generalized soon to the case
+      // of decaying dark matter.
+    }
+
+    if (ppt->has_source_delta_m == _TRUE_ && ppt->has_source_delta_scf == _FALSE_) {
+      ppw->delta_m += (3. *ppw->pvecback[pba->index_bg_a]*ppw->pvecback[pba->index_bg_H]) * ppw->theta_m/k2;
       // note: until 2.4.3 there was a typo, the factor was (-2 H'/H) instead
       // of (3 aH). There is the same typo in the CLASSgal paper
       // 1307.1459v1,v2,v3. It came from a confusion between (1+w_total)
@@ -6468,6 +6511,8 @@ int perturb_total_stress_energy(
   double rho_plus_p_theta_ncdm=0.;
   double rho_plus_p_shear_ncdm=0.;
   double delta_p_ncdm=0.;
+  /* ET: Added variable for cs2 */
+  double cs2_scf=0.;
   double factor;
   double rho_plus_p_ncdm;
   int index_q,n_ncdm,idx;
@@ -6626,7 +6671,7 @@ int perturb_total_stress_energy(
     }
 
     /* cdm contribution */
-    if (pba->has_cdm == _TRUE_) {
+    if (pba->has_cdm == _TRUE_ && pba->has_scf == _FALSE_) {
       ppw->delta_rho += ppw->pvecback[pba->index_bg_rho_cdm]*y[ppw->pv->index_pt_delta_cdm]; // contribution to total perturbed stress-energy
       if (ppt->gauge == newtonian)
         ppw->rho_plus_p_theta = ppw->rho_plus_p_theta + ppw->pvecback[pba->index_bg_rho_cdm]*y[ppw->pv->index_pt_theta_cdm]; // contribution to total perturbed stress-energy
@@ -6640,6 +6685,28 @@ int perturb_total_stress_energy(
       if ((ppt->has_source_delta_m == _TRUE_) || (ppt->has_source_theta_m == _TRUE_)) {
         if (ppt->gauge == newtonian)
           rho_plus_p_theta_m += ppw->pvecback[pba->index_bg_rho_cdm]*y[ppw->pv->index_pt_theta_cdm]; // contribution to [(rho+p)theta]_matter
+        rho_plus_p_m += ppw->pvecback[pba->index_bg_rho_cdm];
+      }
+    }
+
+    /* cdm contribution */
+    /* ET: Added here cdm contribution with scf/coupling */
+    if (pba->has_cdm == _TRUE_ && pba->has_scf == _TRUE_) {
+      cs2_scf = (1. + 3.*ppw->pvecback[pba->index_bg_a]*ppw->pvecback[pba->index_bg_H]*y[ppw->pv->index_pt_theta_cdm]/y[ppw->pv->index_pt_delta_cdm])*(k2/(4.*a2*ppw->pvecback[pba->index_bg_m_scf]*ppw->pvecback[pba->index_bg_m_scf]))/(1. + (k2/(4.*a2*ppw->pvecback[pba->index_bg_m_scf]*ppw->pvecback[pba->index_bg_m_scf])));
+      ppw->delta_rho += ppw->pvecback[pba->index_bg_rho_cdm]*y[ppw->pv->index_pt_delta_cdm]; // contribution to total perturbed stress-energy
+      ppw->delta_p += ppw->pvecback[pba->index_bg_rho_cdm]*y[ppw->pv->index_pt_delta_cdm]*cs2_scf; // contribution to total perturbed stress-energy
+      // if (ppt->gauge == newtonian)
+      ppw->rho_plus_p_theta = ppw->rho_plus_p_theta + ppw->pvecback[pba->index_bg_rho_cdm]*y[ppw->pv->index_pt_theta_cdm]; // contribution to total perturbed stress-energy
+
+      ppw->rho_plus_p_tot += ppw->pvecback[pba->index_bg_rho_cdm];
+
+      if (ppt->has_source_delta_m == _TRUE_) {
+        delta_rho_m += ppw->pvecback[pba->index_bg_rho_cdm]*y[ppw->pv->index_pt_delta_cdm]; // contribution to delta rho_matter
+        rho_m += ppw->pvecback[pba->index_bg_rho_cdm];
+      }
+      if ((ppt->has_source_delta_m == _TRUE_) || (ppt->has_source_theta_m == _TRUE_)) {
+      //  if (ppt->gauge == newtonian)
+        rho_plus_p_theta_m += ppw->pvecback[pba->index_bg_rho_cdm]*y[ppw->pv->index_pt_theta_cdm]; // contribution to [(rho+p)theta]_matter
         rho_plus_p_m += ppw->pvecback[pba->index_bg_rho_cdm];
       }
     }
@@ -6811,6 +6878,8 @@ int perturb_total_stress_energy(
     */
     if (pba->has_scf == _TRUE_) {
 
+      /* ET: For this model these don't change but in principle they could */
+
       if (ppt->gauge == synchronous){
         delta_rho_scf =  1./3.*
           (1./a2*ppw->pvecback[pba->index_bg_phi_prime_scf]*y[ppw->pv->index_pt_phi_prime_scf]
@@ -6835,6 +6904,7 @@ int perturb_total_stress_energy(
 
       ppw->delta_rho += delta_rho_scf;
 
+      /* ET: In principle this could also change */
       ppw->rho_plus_p_theta +=  1./3.*
         k*k/a2*ppw->pvecback[pba->index_bg_phi_prime_scf]*y[ppw->pv->index_pt_phi_scf];
 
@@ -7381,7 +7451,9 @@ int perturb_sources(
 
       /* cdm is always on in synchronous gauge, see error message above that checks gauge and has_cdm */
       if (ppt->has_source_h == _TRUE_)
-        _set_source_(ppt->index_tp_h) = - 2 * y[ppw->pv->index_pt_delta_cdm];
+        //_set_source_(ppt->index_tp_h) = - 2 * y[ppw->pv->index_pt_delta_cdm];
+        /* ET: Define evolution of h since now there are extra contributions */
+        _set_source_(ppt->index_tp_h) = y[ppw->pv->index_pt_h];
 
       if (ppt->has_source_h_prime == _TRUE_)
         _set_source_(ppt->index_tp_h_prime) = pvecmetric[ppw->index_mt_h_prime];
@@ -7462,6 +7534,7 @@ int perturb_sources(
 
     /* delta_scf */
     if (ppt->has_source_delta_scf == _TRUE_) {
+      /* ET: Same here, these don't change but they could in principle */
       if (ppt->gauge == synchronous){
         delta_rho_scf =  1./3.*
           (1./a2_rel*ppw->pvecback[pba->index_bg_phi_prime_scf]*y[ppw->pv->index_pt_phi_prime_scf]
@@ -7587,7 +7660,7 @@ int perturb_sources(
 
     /* theta_scf */
     if (ppt->has_source_theta_scf == _TRUE_) {
-
+      /* ET: Same here, in principle these could change */
       rho_plus_p_theta_scf = 1./3.*
         k*k/a2_rel*ppw->pvecback[pba->index_bg_phi_prime_scf]*y[ppw->pv->index_pt_phi_scf];
 
@@ -7722,14 +7795,18 @@ int perturb_print_variables(double tau,
 
   double delta_g,theta_g,shear_g,l4_g,pol0_g,pol1_g,pol2_g,pol4_g;
   double delta_b,theta_b;
-  double delta_cdm=0.,theta_cdm=0.;
+  double delta_rho_cdm=0.,delta_p_cdm=0., delta_cdm=0.,theta_cdm=0.;
   double delta_idm_dr=0.,theta_idm_dr=0.;
   double delta_dcdm=0.,theta_dcdm=0.;
   double delta_dr=0.,theta_dr=0.,shear_dr=0., f_dr=1.0;
   double delta_ur=0.,theta_ur=0.,shear_ur=0.,l4_ur=0.;
   double delta_idr=0., theta_idr=0., shear_idr=0.;
-  double delta_rho_scf=0., rho_plus_p_theta_scf=0.;
-  double delta_scf=0., theta_scf=0.;
+  /* ET: Added here extra scf variables */
+  double delta_rho_scf=0., delta_p_scf=0., rho_plus_p_theta_scf=0.;
+  double delta_scf=0., theta_scf=0., delta_Q_scf=0., cs2_scf=0.;
+  double delta_phi_scf=0., delta_phi_prime_scf=0.;
+  double delta_mtot=0.;
+  double delta_mtot_prime=0.;
   /** - ncdm sector begins */
   int n_ncdm;
   double *delta_ncdm=NULL, *theta_ncdm=NULL, *shear_ncdm=NULL, *delta_p_over_delta_rho_ncdm=NULL;
@@ -7747,6 +7824,10 @@ int perturb_print_variables(double tau,
   double a,a2,H;
   int idx,index_q, storeidx;
   double *dataptr;
+
+  double k2;
+
+  k2 = k*k;
 
 
   /** - rename structure fields (just to avoid heavy notations) */
@@ -7870,6 +7951,9 @@ int perturb_print_variables(double tau,
 
     delta_b = y[ppw->pv->index_pt_delta_b];
     theta_b = y[ppw->pv->index_pt_theta_b];
+    /* ET: Define total delta_m for growth rate computation */
+    delta_mtot += (delta_b*pvecback[pba->index_bg_rho_b])/(pvecback[pba->index_bg_rho_cdm]+pvecback[pba->index_bg_rho_b]);
+    delta_mtot_prime += (dy[ppw->pv->index_pt_delta_b]*pvecback[pba->index_bg_rho_b] + delta_b*(-3.*pvecback[pba->index_bg_a]*pvecback[pba->index_bg_H]*pvecback[pba->index_bg_rho_b]))/(pvecback[pba->index_bg_rho_cdm] + pvecback[pba->index_bg_rho_b]) -  (y[ppw->pv->index_pt_delta_cdm]*pvecback[pba->index_bg_rho_cdm] + y[ppw->pv->index_pt_delta_b]*pvecback[pba->index_bg_rho_b])*(-3.*pvecback[pba->index_bg_a]*pvecback[pba->index_bg_H]*pvecback[pba->index_bg_rho_b])/((pvecback[pba->index_bg_rho_cdm] + pvecback[pba->index_bg_rho_b])*(pvecback[pba->index_bg_rho_cdm] + pvecback[pba->index_bg_rho_b]));
 
     /* interacting dark radiation */
     if (pba->has_idr == _TRUE_) {
@@ -7899,7 +7983,25 @@ int perturb_print_variables(double tau,
       theta_idm_dr = y[ppw->pv->index_pt_theta_idm_dr];
     }
 
-    if (pba->has_cdm == _TRUE_) {
+    if (pba->has_cdm == _TRUE_ && pba->has_scf == _TRUE_) {
+      /* ET: Added here cdm contribution with scf/coupling and extra variables*/
+      delta_cdm = y[ppw->pv->index_pt_delta_cdm];
+      theta_cdm = y[ppw->pv->index_pt_theta_cdm];
+
+      cs2_scf = (1. + 3.*pvecback[pba->index_bg_a]*pvecback[pba->index_bg_H]*theta_cdm/delta_cdm)*(k2/(4.*a2*pvecback[pba->index_bg_m_scf]*pvecback[pba->index_bg_m_scf]))/(1. + (k2/(4.*a2*pvecback[pba->index_bg_m_scf]*pvecback[pba->index_bg_m_scf])));
+
+      delta_Q_scf = pvecback[pba->index_bg_B_cff_scf]*( pvecback[pba->index_bg_B1_scf]*(1. - 3.*cs2_scf)*y[ppw->pv->index_pt_delta_cdm]
+                            + pvecback[pba->index_bg_B2_scf]*y[ppw->pv->index_pt_phi_scf]);
+
+      delta_rho_cdm = delta_cdm*pvecback[pba->index_bg_rho_cdm];
+      delta_p_cdm = delta_rho_cdm*cs2_scf;
+      delta_mtot += (delta_cdm*pvecback[pba->index_bg_rho_cdm])/(pvecback[pba->index_bg_rho_cdm]+pvecback[pba->index_bg_rho_b]);
+      delta_mtot_prime += (dy[ppw->pv->index_pt_delta_cdm]*pvecback[pba->index_bg_rho_cdm] + delta_cdm*(-3.*pvecback[pba->index_bg_a]*pvecback[pba->index_bg_H]*pvecback[pba->index_bg_rho_cdm] -
+       ( pvecback[pba->index_bg_phi_prime_scf]*(1./3.)*pvecback[pba->index_bg_Q_scf])))/(pvecback[pba->index_bg_rho_cdm] + pvecback[pba->index_bg_rho_b]) -  (y[ppw->pv->index_pt_delta_cdm]*pvecback[pba->index_bg_rho_cdm] + y[ppw->pv->index_pt_delta_b]*pvecback[pba->index_bg_rho_b])*(-3.*pvecback[pba->index_bg_a]*pvecback[pba->index_bg_H]*pvecback[pba->index_bg_rho_cdm] -
+        ( pvecback[pba->index_bg_phi_prime_scf]*(1./3.)*pvecback[pba->index_bg_Q_scf]))/((pvecback[pba->index_bg_rho_cdm] + pvecback[pba->index_bg_rho_b])*(pvecback[pba->index_bg_rho_cdm] + pvecback[pba->index_bg_rho_b]));
+    }
+
+    if (pba->has_cdm == _TRUE_ && pba->has_scf == _FALSE_) {
 
       delta_cdm = y[ppw->pv->index_pt_delta_cdm];
       if (ppt->gauge == synchronous) {
@@ -7908,6 +8010,16 @@ int perturb_print_variables(double tau,
       else {
         theta_cdm = y[ppw->pv->index_pt_theta_cdm];
       }
+
+      delta_rho_cdm = delta_cdm*pvecback[pba->index_bg_rho_cdm];
+      delta_p_cdm = delta_rho_cdm;
+      delta_mtot += (delta_cdm*pvecback[pba->index_bg_rho_cdm])/(pvecback[pba->index_bg_rho_cdm]+pvecback[pba->index_bg_rho_b]);
+      delta_mtot_prime += (dy[ppw->pv->index_pt_delta_cdm]*pvecback[pba->index_bg_rho_cdm] + delta_cdm*(-3.*pvecback[pba->index_bg_a]*pvecback[pba->index_bg_H]*pvecback[pba->index_bg_rho_cdm]))/(pvecback[pba->index_bg_rho_cdm] + pvecback[pba->index_bg_rho_b]) -  (y[ppw->pv->index_pt_delta_cdm]*pvecback[pba->index_bg_rho_cdm] + y[ppw->pv->index_pt_delta_b]*pvecback[pba->index_bg_rho_b])*(-3.*pvecback[pba->index_bg_a]*pvecback[pba->index_bg_H]*pvecback[pba->index_bg_rho_cdm])/((pvecback[pba->index_bg_rho_cdm] + pvecback[pba->index_bg_rho_b])*(pvecback[pba->index_bg_rho_cdm] + pvecback[pba->index_bg_rho_b]));
+    }
+
+    if (pba->has_scf == _TRUE_) {
+      delta_phi_scf = y[ppw->pv->index_pt_phi_scf];
+      delta_phi_prime_scf = y[ppw->pv->index_pt_phi_prime_scf];
     }
 
     /* gravitational potentials */
@@ -8001,17 +8113,33 @@ int perturb_print_variables(double tau,
       shear_dr = y[ppw->pv->index_pt_F0_dr+2]*0.5/f_dr;
     }
 
+
+
     if (pba->has_scf == _TRUE_){
+      /* ET: Added here extra variables for printing */
       if (ppt->gauge == synchronous){
         delta_rho_scf =  1./3.*
           (1./a2*ppw->pvecback[pba->index_bg_phi_prime_scf]*y[ppw->pv->index_pt_phi_prime_scf]
            + ppw->pvecback[pba->index_bg_dV_scf]*y[ppw->pv->index_pt_phi_scf]);
+       delta_p_scf = 1./3.*
+         (1./a2*ppw->pvecback[pba->index_bg_phi_prime_scf]*y[ppw->pv->index_pt_phi_prime_scf]
+          - ppw->pvecback[pba->index_bg_dV_scf]*y[ppw->pv->index_pt_phi_scf]);
+        cs2_scf = (1. + 3.*pvecback[pba->index_bg_a]*pvecback[pba->index_bg_H]*y[ppw->pv->index_pt_theta_cdm]/y[ppw->pv->index_pt_delta_cdm])*(k2/(4.*a2*pvecback[pba->index_bg_m_scf]*pvecback[pba->index_bg_m_scf]))/(1. + (k2/(4.*a2*pvecback[pba->index_bg_m_scf]*pvecback[pba->index_bg_m_scf])));
+        delta_Q_scf = pvecback[pba->index_bg_B_cff_scf]*( pvecback[pba->index_bg_B1_scf]*(1. - 3.*cs2_scf)*y[ppw->pv->index_pt_delta_cdm]
+                           + pvecback[pba->index_bg_B2_scf]*y[ppw->pv->index_pt_phi_scf]);
       }
       else{
         delta_rho_scf =  1./3.*
           (1./a2*ppw->pvecback[pba->index_bg_phi_prime_scf]*y[ppw->pv->index_pt_phi_prime_scf]
            + ppw->pvecback[pba->index_bg_dV_scf]*y[ppw->pv->index_pt_phi_scf]
            - 1./a2*pow(ppw->pvecback[pba->index_bg_phi_prime_scf],2)*ppw->pvecmetric[ppw->index_mt_psi]);
+       delta_p_scf =  1./3.*
+         (1./a2*ppw->pvecback[pba->index_bg_phi_prime_scf]*y[ppw->pv->index_pt_phi_prime_scf]
+          - ppw->pvecback[pba->index_bg_dV_scf]*y[ppw->pv->index_pt_phi_scf]
+          - 1./a2*pow(ppw->pvecback[pba->index_bg_phi_prime_scf],2)*psi);
+        cs2_scf = (1. + 3.*pvecback[pba->index_bg_a]*pvecback[pba->index_bg_H]*y[ppw->pv->index_pt_theta_cdm]/y[ppw->pv->index_pt_delta_cdm])*(k2/(4.*a2*pvecback[pba->index_bg_m_scf]*pvecback[pba->index_bg_m_scf]))/(1. + (k2/(4.*a2*pvecback[pba->index_bg_m_scf]*pvecback[pba->index_bg_m_scf])));
+        delta_Q_scf = pvecback[pba->index_bg_B_cff_scf]*( pvecback[pba->index_bg_B1_scf]*(1. - 3.*cs2_scf)*y[ppw->pv->index_pt_delta_cdm]
+                          + pvecback[pba->index_bg_B2_scf]*y[ppw->pv->index_pt_phi_scf]);
       }
 
       rho_plus_p_theta_scf =  1./3.*
@@ -8025,6 +8153,8 @@ int perturb_print_variables(double tau,
     /* converting synchronous variables to newtonian ones */
     if (ppt->gauge == synchronous) {
 
+      delta_mtot=0.;
+
       /* density and velocity perturbations (comment out if you wish to keep synchronous variables) */
 
       delta_g -= 4. * pvecback[pba->index_bg_H]*pvecback[pba->index_bg_a]*alpha;
@@ -8032,6 +8162,8 @@ int perturb_print_variables(double tau,
 
       delta_b -= 3. * pvecback[pba->index_bg_H]*pvecback[pba->index_bg_a]*alpha;
       theta_b += k*k*alpha;
+      /* ET: Define total delta_m for growth rate computation */
+      delta_mtot += (delta_b*pvecback[pba->index_bg_rho_b])/(pvecback[pba->index_bg_rho_cdm]+pvecback[pba->index_bg_rho_b]);
 
       if (pba->has_ur == _TRUE_) {
         delta_ur -= 4. * pvecback[pba->index_bg_H]*pvecback[pba->index_bg_a]*alpha;
@@ -8049,9 +8181,17 @@ int perturb_print_variables(double tau,
         theta_dr += k*k*alpha;
       }
 
-      if (pba->has_cdm == _TRUE_) {
-        delta_cdm -= 3. * pvecback[pba->index_bg_H]*pvecback[pba->index_bg_a]*alpha;
+      if (pba->has_cdm == _TRUE_ && pba->has_scf == _TRUE_) {
+        /* ET: Added here cdm contribution with scf/coupling */
+        delta_cdm -= (3.*a*H*alpha + alpha*ppw->pvecback[pba->index_bg_phi_prime_scf]*ppw->pvecback[pba->index_bg_Q_scf]/(3.*ppw->pvecback[pba->index_bg_rho_cdm]));
         theta_cdm += k*k*alpha;
+        delta_mtot += (delta_cdm*pvecback[pba->index_bg_rho_cdm])/(pvecback[pba->index_bg_rho_cdm]+pvecback[pba->index_bg_rho_b]);
+      }
+
+      if (pba->has_cdm == _TRUE_ && pba->has_scf == _FALSE_) {
+        delta_cdm -= (3.*a*H*alpha);
+        theta_cdm += k*k*alpha;
+        delta_mtot += (delta_cdm*pvecback[pba->index_bg_rho_cdm])/(pvecback[pba->index_bg_rho_cdm]+pvecback[pba->index_bg_rho_b]);
       }
 
       if (pba->has_idm_dr == _TRUE_) {
@@ -8070,10 +8210,14 @@ int perturb_print_variables(double tau,
         theta_dcdm += k*k*alpha;
       }
 
+      /* ET: Added a factor of a in the first term of delta_scf that was missing in original code */
+      /* ET: Added extra scf/coupling terms */
       if (pba->has_scf == _TRUE_) {
-        delta_scf += alpha*(-3.0*H*(1.0+pvecback[pba->index_bg_p_scf]/pvecback[pba->index_bg_rho_scf]));
+        delta_scf += (alpha*(-3.0*H*a*(1.0+pvecback[pba->index_bg_p_scf]/pvecback[pba->index_bg_rho_scf]))+ alpha*ppw->pvecback[pba->index_bg_phi_prime_scf]*ppw->pvecback[pba->index_bg_Q_scf]/(3.*ppw->pvecback[pba->index_bg_rho_cdm]));
         theta_scf += k*k*alpha;
       }
+
+
 
     }
 
@@ -8142,8 +8286,19 @@ int perturb_print_variables(double tau,
     class_store_double(dataptr, theta_dr, pba->has_dr, storeidx);
     class_store_double(dataptr, shear_dr, pba->has_dr, storeidx);
     /* Scalar field scf*/
+    /* ET: Added here extra scf/coupling functions for printing */
     class_store_double(dataptr, delta_scf, pba->has_scf, storeidx);
     class_store_double(dataptr, theta_scf, pba->has_scf, storeidx);
+    class_store_double(dataptr, delta_phi_scf, pba->has_scf, storeidx);
+    class_store_double(dataptr, delta_phi_prime_scf, pba->has_scf, storeidx);
+    class_store_double(dataptr, delta_rho_cdm, pba->has_scf, storeidx);
+    class_store_double(dataptr, delta_p_cdm, pba->has_scf, storeidx);
+    class_store_double(dataptr, delta_rho_scf, pba->has_scf, storeidx);
+    class_store_double(dataptr, delta_p_scf, pba->has_scf, storeidx);
+    class_store_double(dataptr, delta_Q_scf, pba->has_scf, storeidx);
+    class_store_double(dataptr, cs2_scf, pba->has_scf, storeidx);
+    class_store_double(dataptr, delta_mtot, pba->has_cdm, storeidx);
+    class_store_double(dataptr, delta_mtot_prime, pba->has_cdm, storeidx);
     /** Fluid */
     class_store_double(dataptr, ppw->delta_rho_fld, pba->has_fld, storeidx);
     class_store_double(dataptr, ppw->rho_plus_p_theta_fld, pba->has_fld, storeidx);
@@ -8430,6 +8585,9 @@ int perturb_derivs(double tau,
   a2 = a*a;
   a_prime_over_a = pvecback[pba->index_bg_H] * a;
   R = 4./3. * pvecback[pba->index_bg_rho_g]/pvecback[pba->index_bg_rho_b];
+  /* ET: Added here extra scf variables */
+  double delta_Q_scf = 0.;
+  double cs2_scf = 0.;
 
   if((pba->has_idm_dr==_TRUE_)){
     Sinv = 4./3. * pvecback[pba->index_bg_rho_idr]/ pvecback[pba->index_bg_rho_idm_dr];
@@ -8698,8 +8856,60 @@ int perturb_derivs(double tau,
     }
 
     /** - ---> cdm */
+    /* ET: Added here cdm contribution with scf/coupling plus variables for printing */
+    if (pba->has_cdm == _TRUE_ && pba->has_scf == _TRUE_) {
 
-    if (pba->has_cdm == _TRUE_) {
+      /** - ----> newtonian gauge: cdm density and velocity */
+
+      cs2_scf = (1. + 3.*pvecback[pba->index_bg_a]*pvecback[pba->index_bg_H]*y[ppw->pv->index_pt_theta_cdm]/y[ppw->pv->index_pt_delta_cdm])*(k2/(4.*a2*pvecback[pba->index_bg_m_scf]*pvecback[pba->index_bg_m_scf]))/(1. + (k2/(4.*a2*pvecback[pba->index_bg_m_scf]*pvecback[pba->index_bg_m_scf])));
+
+      delta_Q_scf = pvecback[pba->index_bg_B_cff_scf]*( pvecback[pba->index_bg_B1_scf]*(1. - 3.*cs2_scf)*y[pv->index_pt_delta_cdm]
+                          + pvecback[pba->index_bg_B2_scf]*y[pv->index_pt_phi_scf]);
+
+      if (ppt->gauge == newtonian) {
+
+
+        dy[pv->index_pt_delta_cdm] = - 3.*a_prime_over_a*cs2_scf*y[pv->index_pt_delta_cdm]
+                                     -(y[pv->index_pt_theta_cdm]+metric_continuity)
+                                     + pvecback[pba->index_bg_Q_scf]*pvecback[pba->index_bg_phi_prime_scf]*y[pv->index_pt_delta_cdm]/(3.0*pvecback[pba->index_bg_rho_cdm])
+                                     - pvecback[pba->index_bg_Q_scf]*y[pv->index_pt_phi_prime_scf]/(3.0*pvecback[pba->index_bg_rho_cdm])
+                                     - delta_Q_scf*pvecback[pba->index_bg_phi_prime_scf]/(3.0*pvecback[pba->index_bg_rho_cdm]);
+
+        //printf("newtonian delta_cdm = %g\n",dy[pv->index_pt_delta_cdm]);
+        dy[pv->index_pt_theta_cdm] = cs2_scf*k2*y[pv->index_pt_delta_cdm]
+                                     - a_prime_over_a*y[pv->index_pt_theta_cdm] + metric_euler
+                                     - k2*pvecback[pba->index_bg_Q_scf]*y[pv->index_pt_phi_scf]/(3.0*pvecback[pba->index_bg_rho_cdm])
+                                     + pvecback[pba->index_bg_Q_scf]*pvecback[pba->index_bg_phi_prime_scf]*y[pv->index_pt_theta_cdm]/(3.0*pvecback[pba->index_bg_rho_cdm]);
+        //printf("newtonian theta_cdm = %g\n",dy[pv->index_pt_theta_cdm]);
+      }
+
+      /** - ----> synchronous gauge: cdm density only (velocity set to zero by definition of the gauge) */
+
+      if (ppt->gauge == synchronous) {
+
+        //delta_Q_scf = 0.0;
+
+        dy[pv->index_pt_delta_cdm] = - 3.*a_prime_over_a*cs2_scf*y[pv->index_pt_delta_cdm]
+                                     -(y[pv->index_pt_theta_cdm]+metric_continuity)
+                                     + pvecback[pba->index_bg_Q_scf]*pvecback[pba->index_bg_phi_prime_scf]*y[pv->index_pt_delta_cdm]/(3.0*pvecback[pba->index_bg_rho_cdm])
+                                     - pvecback[pba->index_bg_Q_scf]*y[pv->index_pt_phi_prime_scf]/(3.0*pvecback[pba->index_bg_rho_cdm])
+                                   - delta_Q_scf*pvecback[pba->index_bg_phi_prime_scf]/(3.0*pvecback[pba->index_bg_rho_cdm]);
+
+
+                                                         /* cdm density */
+        //printf("synchronous delta_cdm = %g\n",dy[pv->index_pt_delta_cdm]);
+        dy[pv->index_pt_theta_cdm] = cs2_scf*k2*y[pv->index_pt_delta_cdm]
+                                     - a_prime_over_a*y[pv->index_pt_theta_cdm]
+                                     - k2*pvecback[pba->index_bg_Q_scf]*y[pv->index_pt_phi_scf]/(3.0*pvecback[pba->index_bg_rho_cdm])
+                                     + pvecback[pba->index_bg_Q_scf]*pvecback[pba->index_bg_phi_prime_scf]*y[pv->index_pt_theta_cdm]/(3.0*pvecback[pba->index_bg_rho_cdm]);
+                                   /* cdm velocity */
+        //printf("synchronous theta_cdm = %g\n",dy[pv->index_pt_theta_cdm]);
+      }
+    }
+
+    /** - ---> cdm */
+
+    if (pba->has_cdm == _TRUE_ && pba->has_scf == _FALSE_) {
 
       /** - ----> newtonian gauge: cdm density and velocity */
 
@@ -8850,18 +9060,41 @@ int perturb_derivs(double tau,
     }
 
     /** - ---> scalar field (scf) */
-
+    /* ET: Added here scf contribution with scf/coupling plus functions for printing */
     if (pba->has_scf == _TRUE_) {
 
       /** - ----> field value */
 
       dy[pv->index_pt_phi_scf] = y[pv->index_pt_phi_prime_scf];
 
+      cs2_scf = (1. + 3.*pvecback[pba->index_bg_a]*pvecback[pba->index_bg_H]*y[ppw->pv->index_pt_theta_cdm]/y[ppw->pv->index_pt_delta_cdm])*(k2/(4.*a2*pvecback[pba->index_bg_m_scf]*pvecback[pba->index_bg_m_scf]))/(1. + (k2/(4.*a2*pvecback[pba->index_bg_m_scf]*pvecback[pba->index_bg_m_scf])));
+
+      delta_Q_scf = pvecback[pba->index_bg_B_cff_scf]*( pvecback[pba->index_bg_B1_scf]*(1. - 3.*cs2_scf)*y[pv->index_pt_delta_cdm]
+                          + pvecback[pba->index_bg_B2_scf]*y[pv->index_pt_phi_scf]);
+
       /** - ----> Klein Gordon equation */
 
-      dy[pv->index_pt_phi_prime_scf] =  - 2.*a_prime_over_a*y[pv->index_pt_phi_prime_scf]
-        - metric_continuity*pvecback[pba->index_bg_phi_prime_scf] //  metric_continuity = h'/2
-        - (k2 + a2*pvecback[pba->index_bg_ddV_scf])*y[pv->index_pt_phi_scf]; //checked
+      if (ppt->gauge == newtonian) {
+
+        /* ET: Added here terms in metric_euler (all) and in metric_continuity (4/3 instead of 1) that were missing in original code */
+       dy[pv->index_pt_phi_prime_scf] =  - 2.*a_prime_over_a*y[pv->index_pt_phi_prime_scf]
+                  - (k2 + a2*pvecback[pba->index_bg_ddV_scf])*y[pv->index_pt_phi_scf]
+                  - 2*a2/k2*metric_euler*pvecback[pba->index_bg_dV_scf]
+                  - (4./3.)*metric_continuity*pvecback[pba->index_bg_phi_prime_scf]
+                  + 2.*a2*pvecmetric[ppw->index_mt_psi]*pvecback[pba->index_bg_Q_scf]
+                  + a2*delta_Q_scf;
+
+      }
+
+      else{
+
+
+        dy[pv->index_pt_phi_prime_scf] =  - 2.*a_prime_over_a*y[pv->index_pt_phi_prime_scf]
+          - (k2 + a2*pvecback[pba->index_bg_ddV_scf])*y[pv->index_pt_phi_scf]
+          - metric_continuity*pvecback[pba->index_bg_phi_prime_scf]
+          + a2*delta_Q_scf;
+
+        }
 
     }
     /** - ---> interacting dark radiation */
@@ -9139,8 +9372,10 @@ int perturb_derivs(double tau,
     /** - ---> eta of synchronous gauge */
 
     if (ppt->gauge == synchronous) {
+      /* ET: Define evolution of h since now there are extra contributions */
 
       dy[pv->index_pt_eta] = pvecmetric[ppw->index_mt_eta_prime];
+      dy[pv->index_pt_h] = pvecmetric[ppw->index_mt_h_prime];
 
     }
 

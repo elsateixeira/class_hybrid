@@ -96,10 +96,10 @@ cdef class Class:
     cdef lensing le
     cdef file_content fc
 
-    cpdef int computed # Flag to see if classy has already computed with the given pars
-    cpdef int allocated # Flag to see if classy structs are allocated already
-    cpdef object _pars # Dictionary of the parameters
-    cpdef object ncp   # Keeps track of the structures initialized, in view of cleaning.
+    cdef int computed # Flag to see if classy has already computed with the given pars
+    cdef int allocated # Flag to see if classy structs are allocated already
+    cdef object _pars # Dictionary of the parameters
+    cdef object ncp   # Keeps track of the structures initialized, in view of cleaning.
 
     # Defining two new properties to recover, respectively, the parameters used
     # or the age (set after computation). Follow this syntax if you want to
@@ -124,7 +124,7 @@ cdef class Class:
         self.set(**_pars)
 
     def __cinit__(self, default=False):
-        cpdef char* dumc
+        cdef char* dumc
         self.allocated = False
         self.computed = False
         self._pars = {}
@@ -1073,6 +1073,12 @@ cdef class Class:
     def Omega_Lambda(self):
         return self.ba.Omega0_lambda
 
+    def Omega_scf(self):
+        return self.ba.Omega0_scf
+
+    def V0_scf(self):
+        return self.ba.V0_scf
+
     def Omega_g(self):
         return self.ba.Omega0_g
 
@@ -1088,6 +1094,10 @@ cdef class Class:
     def k_eq(self):
         self.compute(["background"])
         return self.ba.a_eq*self.ba.H_eq
+
+    def a_eq(self):
+        self.compute(["background"])
+        return self.ba.a_eq
 
     def sigma8(self):
         self.compute(["nonlinear"])
@@ -1198,6 +1208,41 @@ cdef class Class:
         free(pvecback)
 
         return f
+
+
+    def growth_rate_at_z_and_k(self, z, k, nonlinear=False):
+        """
+        Return the growth rate f at a given redshift z and scale k.
+        It computes the one-sided derivative of the square root of the
+        power spectrum. It has the option to use the non-linear power spectrum.
+        """
+        dz = 0.005
+        if nonlinear:
+            cosmopk = self.pk
+        else:
+            cosmopk = self.pk_lin
+        Pz0 = cosmopk(k, z)
+        Pz1 = cosmopk(k, z+dz)
+        Pz2 = cosmopk(k, z+2.*dz)
+        f = -0.5*(1+z)*(-3.*np.log(Pz0)+4.*np.log(Pz1)-np.log(Pz2))/(2.*dz)
+        return f
+        
+    def get_growth_rate(self, z_range, k, nonlinear=False):
+        """
+        Return the growth rate f,
+        function of redshifts (z_range) and scales (k_range).
+        k is provided in units (h/Mpc) and then transformed in (1/Mpc),
+        as requested by CLASS.
+        This gives excellent agreement with the np.gradient function
+        applied on Dzk. It is more accurate at the boundaries
+        as it calculates ad-hoc extra points.
+        """
+        k_1_Mpc = k*self.ba.h
+        fzk = np.zeros(len(z_range))
+        for nz, z in enumerate(z_range):
+            fzk[nz, k] = \
+                self.growth_rate_at_z_and_k(z, k, nonlinear=False)
+        return fzk
 
     def z_of_tau(self, tau):
         """
@@ -1672,6 +1717,10 @@ cdef class Class:
                 value = self.ba.Omega0_lambda
             elif name == 'Omega0_fld':
                 value = self.ba.Omega0_fld
+            elif name == 'Omega0_scf':
+                value = self.ba.Omega0_scf
+            elif name == 'V0_scf':
+                value = self.ba.V0_scf
             elif name == 'age':
                 value = self.ba.age
             elif name == 'conformal_age':

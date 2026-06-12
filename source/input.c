@@ -276,12 +276,13 @@ int input_init(
    *
    */
 
+  /* ET: Added here omega_cdm targets for shooting */
   char * const target_namestrings[] = {"100*theta_s","Omega_dcdmdr","omega_dcdmdr",
-                                       "Omega_scf","Omega_ini_dcdm","omega_ini_dcdm","sigma8"};
+                                       "Omega_scf","Omega_ini_dcdm","omega_ini_dcdm","sigma8","Omega_cdm","omega_cdm"};
   char * const unknown_namestrings[] = {"h","Omega_ini_dcdm","Omega_ini_dcdm",
-                                        "scf_shooting_parameter","Omega_dcdmdr","omega_dcdmdr","A_s"};
+                                        "scf_shooting_parameter","Omega_dcdmdr","omega_dcdmdr","A_s","Omega_ini_cdm","Omega_ini_cdm"};
   enum computation_stage target_cs[] = {cs_thermodynamics, cs_background, cs_background,
-                                        cs_background, cs_background, cs_background, cs_nonlinear};
+                                        cs_background, cs_background, cs_background, cs_nonlinear,cs_background,cs_background};
 
   int input_verbose = 0, int1, aux_flag, shooting_failed=_FALSE_;
 
@@ -554,10 +555,9 @@ int input_init(
       if (pfc->read[i] == _FALSE_)
         fprintf(stdout,"[WARNING: input line not recognized and not taken into account: '%s=%s']\n",pfc->name[i],pfc->value[i]);
     }
+
   }
-
   if (pnl->has_pk_eq == _TRUE_) {
-
     if (input_verbose > 0) {
       printf(" -> since you want to use Halofit with a non-zero wa_fld and the Pk_equal method,\n");
       printf("    calling background module to extract the effective w(tau), Omega_m(tau) parameters");
@@ -909,6 +909,22 @@ int input_read_parameters(
   if ((ppt->gauge == synchronous) && (pba->Omega0_cdm==0)) pba->Omega0_cdm = ppr->Omega0_cdm_min_synchronous;
 
   Omega_tot += pba->Omega0_cdm;
+
+  /* ET: Read shooting initial value if it's given */
+  /** - Read Omega_ini_cdm or omega_ini_cdm */
+  class_call(parser_read_double(pfc,"Omega_ini_cdm",&param1,&flag1,errmsg),
+             errmsg,
+             errmsg);
+  class_call(parser_read_double(pfc,"omega_ini_cdm",&param2,&flag2,errmsg),
+             errmsg,
+             errmsg);
+  class_test(((flag1 == _TRUE_) && (flag2 == _TRUE_)),
+             errmsg,
+             "In input file, you can only enter one of Omega_ini_cdm or omega_ini_cdm, choose one");
+  if (flag1 == _TRUE_)
+    pba->Omega_ini_cdm = param1;
+  if (flag2 == _TRUE_)
+    pba->Omega_ini_cdm = param2/pba->h/pba->h;
 
   /** - Omega_0_icdm_dr (DM interacting with DR) */
   class_call(parser_read_double(pfc,"Omega_idm_dr",&param1,&flag1,errmsg),
@@ -2482,7 +2498,24 @@ int input_read_parameters(
   if ((ppt->has_scalars == _TRUE_) &&
       (ppt->has_cl_cmb_lensing_potential == _TRUE_)) {
 
-    class_read_double("lcmb_rescale",ptr->lcmb_rescale);
+    class_call(parser_read_double(pfc,"A_L",&param1,&flag1,errmsg),
+               errmsg,
+               errmsg);
+    class_call(parser_read_double(pfc,"lcmb_rescale",&param2,&flag2,errmsg),
+               errmsg,
+               errmsg);
+
+    if ((flag1 == _TRUE_) && (flag2 == _TRUE_)) {
+      class_stop(errmsg,"You cannot pass both A_l and lcdmb_rescale, choose one");
+    }
+    else {
+      if (flag1 == _TRUE_) {
+        ptr->lcmb_rescale = sqrt(param1);
+      }
+      if (flag2 == _TRUE_) {
+        ptr->lcmb_rescale = param2;
+      }
+    }
     class_read_double("lcmb_tilt",ptr->lcmb_tilt);
     class_read_double("lcmb_pivot",ptr->lcmb_pivot);
 
@@ -3108,17 +3141,19 @@ int input_read_parameters(
   if (pnl->method == nl_halofit) {
 
     class_call(parser_read_string(pfc,"pk_eq",&string1,&flag1,errmsg),
-               errmsg,
-               errmsg);
+             errmsg,
+             errmsg);
 
     if ((flag1 == _TRUE_) && ((strstr(string1,"y") != NULL) || (strstr(string1,"Y") != NULL))) {
 
       if ((pba->Omega0_fld != 0.) && (pba->wa_fld != 0.)){
-
         pnl->has_pk_eq = _TRUE_;
-      }
+
     }
   }
+
+  }
+
 
   return _SUCCESS_;
 
@@ -3654,7 +3689,8 @@ int input_try_unknown_parameters(double * unknown_parameter,
   struct output op;           /* for output files */
 
   int i;
-  double rho_dcdm_today, rho_dr_today;
+  /* ET: Added rho_cdm_today for cdm shooting */
+  double rho_dcdm_today, rho_dr_today,rho_cdm_today;
   struct fzerofun_workspace * pfzw;
   int input_verbose;
   int flag;
@@ -3731,6 +3767,7 @@ int input_try_unknown_parameters(double * unknown_parameter,
     pt.has_velocity_transfers=_FALSE_;
     nl.has_pk_eq=_FALSE_; // not needed since sigma8 is derived from linear P(k)
     nl.method=nl_none;    // not needed since sigma8 is derived from linear P(k)
+
   }
 
   /** - Shoot forward into class up to required stage */
@@ -3849,6 +3886,17 @@ int input_try_unknown_parameters(double * unknown_parameter,
       break;
     case sigma8:
       output[i] = nl.sigma8[nl.index_pk_m]-pfzw->target_value[i];
+      break;
+    /* ET: Added cases for cdm shooting */
+    case Omega_cdm:
+      rho_cdm_today = ba.background_table[(ba.bt_size-1)*ba.bg_size+ba.index_bg_rho_cdm];
+      output[i] = (rho_cdm_today)/(ba.H0*ba.H0)-pfzw->target_value[i];
+      printf("output[%i] = %.5g. target_value = %e.\n",i,output[i],pfzw->target_value[i]);
+      break;
+    case omega_cdm:
+      rho_cdm_today = ba.background_table[(ba.bt_size-1)*ba.bg_size+ba.index_bg_rho_cdm];
+      output[i] = (rho_cdm_today)/(ba.H0*ba.H0)-pfzw->target_value[i]/ba.h/ba.h;
+      /** printf("output[%i] = %.5g. target_value = %e.\n",i,output[i],pfzw->target_value[i]/ba.h/ba.h); */
       break;
     }
   }
@@ -3992,7 +4040,7 @@ int input_get_guess(double *xguess,
       //printf("x = Omega_ini_guess = %g, dxdy = %g\n",*xguess,*dxdy);
       break;
     case Omega_scf:
-
+      /* ET: In this case keep the default shooting for V0 */
       /** - This guess is arbitrary, something nice using WKB should be implemented.
        *
        * - Version 2: use a fit: `xguess[index_guess] = 1.77835*pow(ba.Omega0_scf,-2./7.);
@@ -4003,6 +4051,7 @@ int input_get_guess(double *xguess,
       if (ba.scf_tuning_index == 0){
         xguess[index_guess] = sqrt(3.0/ba.Omega0_scf);
         dxdy[index_guess] = -0.5*sqrt(3.0)*pow(ba.Omega0_scf,-1.5);
+        printf("lambda input = %f, lambda guess = %f. input_get_guess successful!\n",ba.scf_parameters[ba.scf_tuning_index],xguess[index_guess]);
       }
       else{
         /* Default: take the passed value as xguess and set dxdy to 1. */
@@ -4036,6 +4085,17 @@ int input_get_guess(double *xguess,
          according to vanilla LambdaCDM. Should be good enough... */
       xguess[index_guess] = 2.43e-9/0.87659*pfzw->target_value[index_guess];
       dxdy[index_guess] = 2.43e-9/0.87659;
+      break;
+    /* ET: Added cdm shooting based on initial value (similar to dcdm above) */
+    case Omega_cdm:
+      xguess[index_guess] = pfzw->target_value[index_guess];
+      dxdy[index_guess] = 1.0;
+      printf("x = Omega_ini_guess = %g, dxdy = %g\n",xguess[index_guess],dxdy[index_guess]);
+      break;
+    case omega_cdm:
+      xguess[index_guess] = pfzw->target_value[index_guess]/ba.h/ba.h;
+      dxdy[index_guess] = 0.1;//1./ba.h/ba.h;
+      /** printf("x = Omega_ini_guess = %g, dxdy = %g\n",xguess[index_guess],dxdy[index_guess]); */
       break;
     }
     //printf("xguess = %g\n",xguess[index_guess]);
@@ -4156,6 +4216,9 @@ int input_auxillary_target_conditions(struct file_content * pfc,
   case Omega_scf:
   case Omega_ini_dcdm:
   case omega_ini_dcdm:
+  /* ET: Added cdm cases here */
+  case Omega_cdm:
+  case omega_cdm:
     /* Check that Omega's or omega's are nonzero: */
     if (target_value == 0.)
       *aux_flag = _FALSE_;

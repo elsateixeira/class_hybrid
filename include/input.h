@@ -133,11 +133,11 @@
 /**
  * temporary parameters for background fzero function
  */
-
-enum target_names {theta_s, Omega_dcdmdr, omega_dcdmdr, Omega_scf, Omega_ini_dcdm, omega_ini_dcdm, sigma8};
+/* ET: Added here omega_cdm and changed number of targets */
+enum target_names {theta_s, Omega_dcdmdr, omega_dcdmdr, Omega_scf, Omega_ini_dcdm, omega_ini_dcdm, sigma8, Omega_cdm, omega_cdm};
 enum computation_stage {cs_background, cs_thermodynamics, cs_perturbations,
                         cs_primordial, cs_nonlinear, cs_transfer, cs_spectra};
-#define _NUM_TARGETS_ 7 //Keep this number as number of target_names
+#define _NUM_TARGETS_ 9 //Keep this number as number of target_names
 
 struct input_pprpba {
   struct precision * ppr;
@@ -254,6 +254,12 @@ extern "C" {
 			 ErrorMsg error_message);
 
   int input_fzerofun_for_background(double Omega_ini_dcdm,
+				    void* container,
+				    double *valout,
+				    ErrorMsg error_message);
+
+  /* ET: Added extra function for cdm */
+  int input_fzerofun_for_background(double Omega_ini_cdm,
 				    void* container,
 				    double *valout,
 				    ErrorMsg error_message);
